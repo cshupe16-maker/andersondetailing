@@ -1,0 +1,32 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+
+const steps = [
+  { icon: 'car', title: 'Pick your package', body: 'Choose your vehicle size and the package that fits. Prices are right there. No haggling, no surprise fees.' },
+  { icon: 'calendar', title: 'Book online', body: 'Add any extras, pick a preferred day and time, and lock in your spot with a small deposit that comes off your bill.' },
+  { icon: 'sparkle', title: 'We detail it right', body: 'Mobile at your home or work, or drop it off. Safe hand-wash methods, the right product for every surface, zero shortcuts.' },
+  { icon: 'checkCircle', title: 'Walk-around & guarantee', body: 'We walk the vehicle with you before we call it done. Not 100% happy? We make it right.' },
+] as const;
+---
+
+<section class="section">
+  <div class="container-x">
+    <SectionHeading eyebrow="How it works" title="Booked in a minute.<br/>Done right, every time." align="center" />
+    <ol class="relative mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <div class="pointer-events-none absolute left-0 right-0 top-[38px] hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent lg:block"></div>
+      {steps.map((s, i) => (
+        <li class="relative" data-reveal style={`--reveal-delay:${i * 100}ms`}>
+          <div class="relative z-10 mx-auto grid size-[76px] place-items-center rounded-full border border-white/10 bg-ink-900 text-accent shadow-[0_0_0_8px_var(--color-ink-950)]">
+            <Icon name={s.icon} size={28} />
+            <span class="absolute -right-1 -top-1 grid size-7 place-items-center rounded-full bg-accent font-display text-xs font-black text-accent-ink">{i + 1}</span>
+          </div>
+          <div class="mt-6 text-center">
+            <h3 class="font-display text-lg font-extrabold text-white uppercase" style="font-stretch:118%">{s.title}</h3>
+            <p class="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-fog-400">{s.body}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

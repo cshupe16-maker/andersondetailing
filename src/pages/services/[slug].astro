@@ -1,0 +1,121 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Faq from '../../components/Faq.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import Icon from '../../components/Icon.astro';
+import { packages, vehicleSizes, addOns, conditionDisclaimer, type Package } from '../../data/services';
+import { business } from '../../data/business';
+import { serviceSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
+
+export function getStaticPaths() {
+  return packages.map((p) => ({ params: { slug: p.slug }, props: { pkg: p } }));
+}
+
+const { pkg } = Astro.props as { pkg: Package };
+const others = packages.filter((p) => p.slug !== pkg.slug);
+const relevantAddOns = addOns.filter((a) => !a.includedIn.includes(pkg.slug));
+const included = addOns.filter((a) => a.includedIn.includes(pkg.slug));
+---
+
+<Base
+  rawTitle
+  title={`${pkg.seo.title} | ${business.shortName}`}
+  description={pkg.seo.description}
+  schema={[
+    serviceSchema(pkg),
+    breadcrumbSchema([
+      { name: 'Home', path: '/' },
+      { name: 'Services', path: '/services' },
+      { name: pkg.name, path: `/services/${pkg.slug}` },
+    ]),
+    faqSchema(pkg.faqs),
+  ]}
+>
+  <PageHero eyebrow={pkg.badge ? `${pkg.badge} · Ogden, UT` : 'Ogden, UT'} title={pkg.name} subtitle={pkg.tagline}>
+    <div class="mt-10 flex flex-wrap items-center gap-3" data-reveal>
+      <a href={`/book?package=${pkg.slug}`} class="btn-primary !px-8 !py-4" data-track={`cta_book_page_${pkg.slug}`}>
+        <Icon name="calendar" size={19} />{pkg.cta}
+      </a>
+      <span class="flex items-center gap-2 px-3 text-sm text-fog-400"><Icon name="clock" size={16} />Est. time: {pkg.time}</span>
+    </div>
+  </PageHero>
+
+  <section class="section !pt-8">
+    <div class="container-x grid gap-10 lg:grid-cols-12">
+      <div class="space-y-6 text-lg leading-relaxed text-fog-200 lg:col-span-7">
+        {pkg.intro.map((p) => <p data-reveal>{p}</p>)}
+
+        <div class="card mt-10 p-7 sm:p-9" data-reveal>
+          <h2 class="font-display text-xl font-extrabold text-white uppercase" style="font-stretch:118%">What’s included</h2>
+          {pkg.buildsOn && (
+            <p class="mt-4 flex items-center gap-2 text-base font-semibold text-white">
+              <Icon name="plus" size={16} class="text-accent" />Everything in {pkg.buildsOn}, plus:
+            </p>
+          )}
+          <ul class="mt-4 space-y-3 text-base">
+            {pkg.included.map((i) => (
+              <li class="flex gap-3"><Icon name="check" size={19} class="mt-1 shrink-0 text-accent" /><span>{i}</span></li>
+            ))}
+          </ul>
+        </div>
+
+        <div data-reveal>
+          <h2 class="mt-10 font-display text-xl font-extrabold text-white uppercase" style="font-stretch:118%">Ideal for</h2>
+          <ul class="mt-4 flex flex-wrap gap-2">
+            {pkg.idealFor.map((i) => <li class="rounded-full border border-white/10 px-4 py-2 text-sm text-fog-200">{i}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <aside class="lg:col-span-5">
+        <div class="card sticky top-24 p-7 sm:p-9" data-reveal>
+          <h2 class="eyebrow">Pricing by vehicle size</h2>
+          <ul class="mt-6 divide-y divide-white/[0.08]">
+            {vehicleSizes.map((v) => (
+              <li class="flex items-center justify-between py-4">
+                <span><span class="block font-semibold text-white">{v.name}</span><span class="text-xs text-fog-400">{v.hint}</span></span>
+                <span class="font-display text-3xl font-black text-white" style="font-stretch:108%">${pkg.prices[v.id]}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="mt-4 text-sm text-fog-300">${pkg.deposit} deposit holds your spot. Credited to your final bill.</p>
+          <a href={`/book?package=${pkg.slug}`} class="btn-primary mt-6 w-full">{pkg.cta}</a>
+          <p class="mt-5 text-xs leading-relaxed text-fog-400">{conditionDisclaimer}</p>
+          {included.length > 0 && (
+            <p class="mt-5 text-sm text-fog-300">
+              <span class="font-semibold text-white">Already included:</span> {included.map((a) => a.name).join(', ')}.
+            </p>
+          )}
+          <h3 class="mt-7 text-sm font-semibold text-white">Popular add-ons</h3>
+          <ul class="mt-3 space-y-2 text-sm">
+            {relevantAddOns.slice(0, 5).map((a) => (
+              <li class="flex justify-between gap-4 text-fog-300"><span>{a.name}</span><span class="font-semibold whitespace-nowrap text-accent">{a.priceLabel}</span></li>
+            ))}
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <Faq items={pkg.faqs} title={`${pkg.name} FAQ`} />
+
+  <section class="section !pt-0">
+    <div class="container-x">
+      <h2 class="eyebrow">Compare packages</h2>
+      <div class="mt-6 grid gap-4 md:grid-cols-2">
+        {others.map((o) => (
+          <a href={`/services/${o.slug}`} class="card group flex items-center justify-between gap-6 p-7 transition hover:border-white/20">
+            <span>
+              <span class="block font-display text-xl font-extrabold text-white uppercase" style="font-stretch:118%">{o.name}</span>
+              <span class="mt-1 block text-sm text-fog-400">From ${o.prices.sedan} · {o.time}</span>
+            </span>
+            <Icon name="arrow" size={22} class="text-accent transition-transform group-hover:translate-x-1" />
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <CtaBand />
+</Base>

@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import BookingForm from '../components/BookingForm.astro';
+import Icon from '../components/Icon.astro';
+import { business } from '../data/business';
+import { lowestPrice } from '../data/services';
+import { breadcrumbSchema } from '../lib/schema';
+---
+
+<Base
+  title="Book Your Detail Online"
+  description={`Book auto detailing in Ogden, Utah online in about a minute. Upfront pricing by vehicle size from $${lowestPrice}, add-ons, mobile or drop-off.`}
+  hideActionBar
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Book', path: '/book' }])]}
+>
+  <PageHero
+    eyebrow="Book online"
+    title="Book Your Detail"
+    subtitle="Pick your vehicle size and package, add any extras, and choose a time. Takes about a minute."
+  >
+    <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-fog-200" data-reveal>
+      {business.trustPoints.map((t) => (
+        <li class="flex items-center gap-2"><Icon name="checkCircle" size={17} class="text-accent" />{t}</li>
+      ))}
+    </ul>
+  </PageHero>
+  <section class="pb-32 pt-6">
+    <div class="container-x">
+      <BookingForm />
+    </div>
+  </section>
+</Base>

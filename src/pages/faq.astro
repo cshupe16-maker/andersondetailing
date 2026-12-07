@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../data/faqs';
+import { packages } from '../data/services';
+import { faqSchema, breadcrumbSchema } from '../lib/schema';
+const all = [...faqs, ...packages.flatMap((p) => p.faqs)];
+---
+
+<Base
+  title="Auto Detailing FAQ: Pricing, Deposits & Booking"
+  description="Answers about auto detailing prices, deposits, rescheduling, mobile vs. drop-off service and what each package includes in Ogden, Utah."
+  schema={[faqSchema(all), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }])]}
+>
+  <div class="pt-20">
+    <Faq items={all} headingAs="h1" eyebrow="FAQ" title="Questions,<br/>answered." />
+  </div>
+  <CtaBand />
+</Base>

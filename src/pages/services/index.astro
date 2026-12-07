@@ -1,0 +1,26 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Pricing from '../../components/Pricing.astro';
+import AddOns from '../../components/AddOns.astro';
+import Process from '../../components/Process.astro';
+import CtaBand from '../../components/CtaBand.astro';
+import { breadcrumbSchema } from '../../lib/schema';
+import { lowestPrice } from '../../data/services';
+---
+
+<Base
+  title="Detailing Packages & Pricing in Ogden, UT"
+  description={`Upfront auto detailing prices in Ogden, Utah by vehicle size. Express Refresh, Full Detail and Showroom Restoration from $${lowestPrice}, plus add-ons.`}
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }])]}
+>
+  <PageHero
+    eyebrow="Services & pricing"
+    title="Three packages.<br/>Zero guesswork."
+    subtitle="Simple, upfront pricing based on vehicle size. Pick the package that fits, add what you need, and book online."
+  />
+  <Pricing />
+  <AddOns />
+  <Process />
+  <CtaBand />
+</Base>

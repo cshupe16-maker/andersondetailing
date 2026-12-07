@@ -1,0 +1,37 @@
+---
+import Icon from './Icon.astro';
+import { business, telHref } from '../data/business';
+import { lowestPrice } from '../data/services';
+interface Props { title?: string; subtitle?: string }
+const {
+  title = 'Ready for that<br/>new-car feel?',
+  subtitle = `Packages from $${lowestPrice}. Book online in about a minute.`,
+} = Astro.props;
+---
+
+<section class="section !pt-6">
+  <div class="container-x">
+    <div class="relative isolate overflow-hidden rounded-[36px] border border-white/10 px-7 py-16 text-center sm:px-16 sm:py-24" data-reveal>
+      <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_80%_90%_at_50%_0%,rgb(62_198_255/0.28),transparent_70%),linear-gradient(180deg,#0e1622,#07090c)]"></div>
+      <div class="cta-sheen absolute inset-0 -z-10"></div>
+      <h2 class="display-xl text-[clamp(2.2rem,6vw,4.8rem)] text-white" set:html={title} />
+      <p class="mx-auto mt-6 max-w-xl text-lg text-fog-300">{subtitle}</p>
+      <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href="/book" class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_band"><Icon name="calendar" size={19} />{business.hero.cta}</a>
+        <a href={telHref} class="btn-ghost !px-8 !py-4 text-base"><Icon name="phone" size={18} />{business.phone}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-sheen {
+    background: linear-gradient(110deg, transparent 40%, rgb(255 255 255 / 0.06) 50%, transparent 60%);
+    background-size: 250% 100%;
+    animation: cta-sheen 6s ease-in-out infinite;
+  }
+  @keyframes cta-sheen {
+    0% { background-position: 120% 0; }
+    60%, 100% { background-position: -20% 0; }
+  }
+</style>

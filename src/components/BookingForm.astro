@@ -1,0 +1,568 @@
+---
+/**
+ * Booking form: Vehicle Size → Package → Add-Ons → Date/Time + Deposit.
+ * Posts to /api/book (Cloudflare Pages Function, see functions/api/book.ts).
+ * Works as a plain HTML form without JS; JS adds the live total, photo
+ * compression, attribution and a smooth hand-off to the deposit step.
+ */
+import Icon from './Icon.astro';
+import { business, telHref, smsHref } from '../data/business';
+import { packages, addOns, vehicleSizes, depositPolicy, conditionDisclaimer } from '../data/services';
+
+const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
+const openDays = [...new Set(business.hours.flatMap((h) => h.days))];
+const bothModes = business.serviceModes.mobile && business.serviceModes.dropOff;
+const defaultMode = business.serviceModes.mobile ? 'mobile' : 'dropoff';
+const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
+---
+
+<form
+  id="booking-form"
+  action="/api/book"
+  method="post"
+  enctype="multipart/form-data"
+  class="grid gap-10 lg:grid-cols-12"
+  data-open-days={JSON.stringify(openDays)}
+  novalidate
+>
+  <div class="space-y-6 lg:col-span-8">
+    <!-- STEP 1: Vehicle size -->
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="sr-only">Step 1: Vehicle size</legend>
+      <div class="flex items-center gap-3">
+        <span class="step-num">1</span>
+        <h2 class="step-title">What are we detailing?</h2>
+      </div>
+      <div class="mt-6 grid gap-3 sm:grid-cols-3">
+        {vehicleSizes.map((v, i) => (
+          <label class="choice">
+            <input type="radio" name="size" value={v.id} checked={i === 0} required class="sr-only" />
+            <span class="choice-icon"><Icon name={sizeIcons[v.id]} size={i === 2 ? 30 : i === 1 ? 26 : 22} /></span>
+            <span class="mt-3 block font-semibold text-white">{v.name}</span>
+            <span class="mt-1 block text-xs text-fog-400">{v.hint}</span>
+          </label>
+        ))}
+      </div>
+      <p class="mt-4 text-sm text-fog-400">Not sure which size? Select your best guess—we’ll confirm at drop-off.</p>
+      <label class="mt-6 block">
+        <span class="field-label">Year, make &amp; model <span class="text-fog-400">(optional)</span></span>
+        <input type="text" name="vehicle" maxlength="80" autocomplete="off" placeholder="e.g. 2019 Toyota Highlander" class="field" />
+      </label>
+    </fieldset>
+
+    <!-- STEP 1b: Package -->
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="sr-only">Choose your package</legend>
+      <div class="flex items-center gap-3">
+        <span class="step-num"><Icon name="sparkle" size={14} /></span>
+        <h2 class="step-title">Choose your detail</h2>
+      </div>
+      <div class="mt-6 grid gap-3">
+        {packages.map((p) => (
+          <label class="choice flex-row! items-start gap-4 text-left!">
+            <input type="radio" name="package" value={p.slug} checked={p.slug === 'full-detail'} required class="sr-only" />
+            <span class="choice-dot mt-1"></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex flex-wrap items-center gap-2">
+                <span class="font-display text-lg font-extrabold text-white uppercase" style="font-stretch:115%">{p.name}</span>
+                {p.badge && <span class="rounded-full bg-accent px-2 py-0.5 text-[0.62rem] font-bold tracking-[0.14em] text-accent-ink uppercase">{p.badge}</span>}
+              </span>
+              <span class="mt-1 block text-sm text-fog-300">{p.tagline}</span>
+              <span class="mt-2 flex items-center gap-1.5 text-xs text-fog-400"><Icon name="clock" size={13} />{p.time}</span>
+            </span>
+            <span class="shrink-0 text-right">
+              <span class="block font-display text-2xl font-black text-white" style="font-stretch:108%" data-pkg-price={JSON.stringify(p.prices)}>${p.prices.sedan}</span>
+              <span class="text-xs text-fog-400">${p.deposit} deposit</span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <!-- STEP 2: Add-ons -->
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="sr-only">Step 2: Optional add-ons</legend>
+      <div class="flex items-center gap-3">
+        <span class="step-num">2</span>
+        <h2 class="step-title">Customize Your Clean</h2>
+      </div>
+      <p class="mt-2 pl-11 text-sm text-fog-400">Target specific problem areas or upgrade your protection.</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2">
+        {addOns.map((a) => (
+          <label class="addon" data-addon={a.id} data-included-in={JSON.stringify(a.includedIn)}>
+            <input type="checkbox" name="addons" value={a.id} class="sr-only" />
+            <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
+            <span class="min-w-0 flex-1">
+              <span class="flex items-baseline justify-between gap-3">
+                <span class="font-semibold text-white">{a.name}</span>
+                <span class="addon-price shrink-0 text-sm font-bold whitespace-nowrap text-accent">{a.priceLabel}</span>
+              </span>
+              <span class="mt-1 block text-xs leading-relaxed text-fog-400">{a.description}</span>
+            </span>
+          </label>
+        ))}
+      </div>
+      <label class="addon mt-3">
+        <input type="checkbox" name="no_addons" value="1" class="sr-only" />
+        <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
+        <span class="text-sm font-semibold text-fog-200">No add-ons needed — stick with my selected package</span>
+      </label>
+    </fieldset>
+
+    <!-- STEP 3: Notes, time, contact -->
+    <fieldset class="card p-6 sm:p-8">
+      <legend class="sr-only">Step 3: Notes and confirmation</legend>
+      <div class="flex items-center gap-3">
+        <span class="step-num">3</span>
+        <h2 class="step-title">Notes &amp; Confirmation</h2>
+      </div>
+
+      {bothModes ? (
+        <div class="mt-6">
+          <span class="field-label">Where should we detail it?</span>
+          <div class="grid gap-3 sm:grid-cols-2">
+            <label class="choice flex-row! items-center gap-3 text-left!">
+              <input type="radio" name="mode" value="mobile" checked required class="sr-only" />
+              <span class="choice-dot"></span>
+              <span><span class="block font-semibold text-white">Mobile — come to me</span><span class="text-xs text-fog-400">Home or work</span></span>
+            </label>
+            <label class="choice flex-row! items-center gap-3 text-left!">
+              <input type="radio" name="mode" value="dropoff" required class="sr-only" />
+              <span class="choice-dot"></span>
+              <span><span class="block font-semibold text-white">I’ll drop it off</span><span class="text-xs text-fog-400">We’ll text you the location</span></span>
+            </label>
+          </div>
+        </div>
+      ) : (
+        <input type="hidden" name="mode" value={defaultMode} />
+      )}
+
+      {business.serviceModes.mobile && (
+        <div class="mt-5 grid gap-4 sm:grid-cols-[1fr_200px]" data-mobile-only>
+          <label class="block">
+            <span class="field-label">Service address</span>
+            <input type="text" name="address" autocomplete="street-address" maxlength="160" placeholder="Street address" class="field" data-required-if-mobile />
+          </label>
+          <label class="block">
+            <span class="field-label">City</span>
+            <input type="text" name="city" autocomplete="address-level2" maxlength="60" list="cities" placeholder="Ogden" class="field" data-required-if-mobile />
+            <datalist id="cities">{business.serviceAreas.map((c) => <option value={c} />)}</datalist>
+          </label>
+        </div>
+      )}
+
+      <div class="mt-5 grid gap-4 sm:grid-cols-2">
+        <label class="block">
+          <span class="field-label">Preferred date</span>
+          <input type="date" name="date" required class="field" data-date />
+        </label>
+        <label class="block">
+          <span class="field-label">Preferred time</span>
+          <select name="window" required class="field">
+            {business.timeWindows.map((w) => <option value={w}>{w}</option>)}
+          </select>
+        </label>
+      </div>
+
+      <label class="mt-5 block">
+        <span class="field-label">Anything we should know? <span class="text-fog-400">(Optional)</span></span>
+        <textarea name="notes" rows="3" maxlength="1500" placeholder="E.g., specific stains, child car seats, or gate code if mobile..." class="field resize-y"></textarea>
+      </label>
+
+      <!-- Photo upload: photo-based quote tool -->
+      <div class="mt-5">
+        <span class="field-label">Add photos <span class="text-fog-400">(Optional — helps us confirm your price)</span></span>
+        <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-7 text-center transition hover:border-accent/50 hover:bg-accent/[0.04]" data-dropzone>
+          <Icon name="camera" size={26} class="text-accent" />
+          <span class="text-sm font-semibold text-white">Tap to add photos</span>
+          <span class="text-xs text-fog-400">Interior, exterior, problem spots · up to 6</span>
+          <input type="file" name="photos" accept="image/*" multiple class="sr-only" data-photo-input />
+        </label>
+        <ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6" data-photo-list></ul>
+      </div>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <label class="block sm:col-span-2">
+          <span class="field-label">Full name</span>
+          <input type="text" name="name" required autocomplete="name" maxlength="80" class="field" />
+        </label>
+        <label class="block">
+          <span class="field-label">Mobile phone</span>
+          <input type="tel" name="phone" required autocomplete="tel" inputmode="tel" maxlength="20" placeholder="(801) 555-1234" class="field" />
+        </label>
+        <label class="block">
+          <span class="field-label">Email</span>
+          <input type="email" name="email" required autocomplete="email" maxlength="120" class="field" />
+        </label>
+      </div>
+
+      <!-- SMS consent: optional, unchecked by default (A2P 10DLC / TCPA). -->
+      <label class="consent mt-6">
+        <input type="checkbox" name="sms_consent" value="yes" class="sr-only" />
+        <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
+        <span class="text-xs leading-relaxed text-fog-300">
+          Text me appointment confirmations, reminders and follow-ups from {business.name}. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="/terms#sms" class="text-accent underline underline-offset-2">SMS Terms</a> and <a href="/privacy" class="text-accent underline underline-offset-2">Privacy Policy</a>.
+        </span>
+      </label>
+
+      <!-- Deposit policy -->
+      <div class="mt-6 rounded-2xl border border-white/10 bg-ink-850 p-5">
+        <p class="flex items-center gap-2 text-sm font-semibold text-white"><Icon name="shield" size={17} class="text-accent" />Booking &amp; Deposit Policy</p>
+        <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-fog-300">
+          {depositPolicy.summary.map((line) => <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-accent"></span>{line}</li>)}
+        </ul>
+        <label class="consent mt-4">
+          <input type="checkbox" name="policy" value="agreed" required class="sr-only" />
+          <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
+          <span class="text-sm font-semibold text-white">I agree to the <a href="/terms#booking-policy" target="_blank" class="text-accent underline underline-offset-2">Booking &amp; Deposit Policy</a>.</span>
+        </label>
+      </div>
+
+      <p class="mt-5 text-xs leading-relaxed text-fog-400">{conditionDisclaimer}</p>
+
+      <!-- Spam traps -->
+      <div class="absolute -left-[9999px] h-0 w-0 overflow-hidden" aria-hidden="true">
+        <label>Company <input type="text" name="company" tabindex="-1" autocomplete="off" /></label>
+      </div>
+      <input type="hidden" name="started_at" value="" data-started />
+      <input type="hidden" name="attribution" value="" data-attribution />
+      {turnstileKey && <div class="cf-turnstile mt-5" data-sitekey={turnstileKey} data-theme="dark"></div>}
+
+      <div class="mt-6 hidden rounded-2xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert" data-error></div>
+
+      <button type="submit" class="btn-primary mt-6 w-full !py-4 text-base" data-submit>
+        <span data-submit-label>Confirm My Appointment</span>
+      </button>
+      <p class="mt-3 text-center text-xs text-fog-400" data-next-step>
+        Next: secure your spot with a <span data-deposit>$50</span> deposit, credited to your final bill.
+      </p>
+    </fieldset>
+  </div>
+
+  <!-- Summary -->
+  <aside class="lg:col-span-4">
+    <div class="card sticky top-24 p-6 sm:p-7">
+      <p class="eyebrow">Your detail</p>
+      <p class="mt-3 font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%" data-sum-package>Full Detail</p>
+      <p class="text-sm text-fog-400" data-sum-size>Sedan / Coupe</p>
+      <dl class="mt-6 space-y-2.5 text-sm">
+        <div class="flex justify-between gap-4"><dt class="text-fog-300">Package</dt><dd class="font-semibold text-white" data-sum-base>$220</dd></div>
+        <div data-sum-lines class="space-y-2.5"></div>
+      </dl>
+      <div class="my-5 h-px bg-white/10"></div>
+      <div class="flex items-end justify-between">
+        <span class="text-sm text-fog-300">Estimated total</span>
+        <span class="font-display text-4xl leading-none font-black text-white" style="font-stretch:108%" data-sum-total>$220</span>
+      </div>
+      <p class="mt-2 hidden text-xs text-amber-200/90" data-sum-quoted>+ pet hair time, quoted on arrival</p>
+      <div class="mt-5 flex items-center justify-between rounded-xl bg-accent/10 px-4 py-3 text-sm">
+        <span class="text-fog-200">Due today (deposit)</span>
+        <span class="font-bold text-accent" data-sum-deposit>$50</span>
+      </div>
+      <p class="mt-5 text-xs leading-relaxed text-fog-400">Questions first? <a href={telHref} class="text-fog-200 underline underline-offset-2">Call</a>{business.acceptsTexts && <> or <a href={smsHref} class="text-fog-200 underline underline-offset-2">text</a></>} {business.phone}.</p>
+    </div>
+  </aside>
+</form>
+
+<!-- Phone sticky total -->
+<div class="fixed inset-x-3 bottom-3 z-40 flex bg-ink-900/95 backdrop-blur-xl items-center justify-between gap-3 rounded-full border border-white/10 py-2 pl-5 pr-2 shadow-2xl shadow-black/60 lg:hidden" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
+  <span class="leading-tight">
+    <span class="block text-[0.7rem] text-fog-400">Est. total</span>
+    <span class="font-display text-xl font-black text-white" data-sum-total>$220</span>
+  </span>
+  <button type="button" class="btn-primary !px-5 !py-3 text-sm" data-jump-submit>Review &amp; confirm</button>
+</div>
+
+{turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
+
+<style>
+  @reference "../styles/global.css";
+  .step-num {
+    @apply grid size-8 shrink-0 place-items-center rounded-full bg-accent font-display text-sm font-black text-accent-ink;
+  }
+  .step-title {
+    @apply font-display text-xl font-extrabold text-white uppercase sm:text-2xl;
+    font-stretch: 118%;
+  }
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-fog-200;
+  }
+  .field {
+    @apply block w-full rounded-xl border border-white/10 bg-ink-950/70 px-4 py-3 text-[0.95rem] text-white placeholder:text-fog-400/60 transition outline-none;
+  }
+  .field:focus {
+    @apply border-accent/70 ring-4 ring-accent/15;
+  }
+  .field[aria-invalid='true'] {
+    @apply border-red-400/70;
+  }
+  select.field {
+    @apply appearance-none bg-no-repeat pr-10;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23aeb7c4' stroke-width='2'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-position: right 14px center;
+  }
+  input[type='date'].field::-webkit-calendar-picker-indicator {
+    filter: invert(0.8);
+  }
+  .choice {
+    @apply relative flex cursor-pointer flex-col rounded-2xl border border-white/10 bg-white/[0.02] p-5 text-center transition-all duration-300;
+  }
+  .choice:hover {
+    @apply border-white/25;
+  }
+  .choice:has(input:checked) {
+    @apply border-accent bg-accent/[0.07];
+    box-shadow: 0 0 0 1px var(--color-accent), 0 18px 40px -20px rgb(62 198 255 / 0.5);
+  }
+  .choice:has(input:focus-visible) {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  .choice-icon {
+    @apply mx-auto grid size-14 place-items-center rounded-2xl bg-white/[0.04] text-fog-300 transition;
+  }
+  .choice:has(input:checked) .choice-icon {
+    @apply bg-accent/15 text-accent;
+  }
+  .choice-dot {
+    @apply grid size-5 shrink-0 place-items-center rounded-full border-2 border-white/25 transition;
+  }
+  .choice:has(input:checked) .choice-dot {
+    @apply border-accent;
+    background: radial-gradient(circle, var(--color-accent) 0 45%, transparent 50%);
+  }
+  .addon,
+  .consent {
+    @apply relative flex cursor-pointer items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.02] p-4 transition-all;
+  }
+  .consent {
+    @apply border-0 bg-transparent p-0;
+  }
+  .addon:hover {
+    @apply border-white/25;
+  }
+  .addon:has(input:checked) {
+    @apply border-accent/80 bg-accent/[0.06];
+  }
+  .addon-box {
+    @apply mt-0.5 grid size-5 shrink-0 place-items-center rounded-md border-2 border-white/25 text-transparent transition;
+  }
+  :is(.addon, .consent):has(input:checked) .addon-box {
+    @apply border-accent bg-accent text-accent-ink;
+  }
+  :is(.addon, .consent):has(input:focus-visible) .addon-box {
+    @apply outline-2 outline-offset-2 outline-accent;
+  }
+  .addon[data-included='true'] {
+    @apply cursor-default border-white/5 opacity-70;
+  }
+  .addon[data-included='true'] .addon-box {
+    @apply border-accent/50 bg-accent/30 text-accent-ink;
+  }
+</style>
+
+<script>
+  import { priceFor, packageBySlug, vehicleSizes, type VehicleSize } from '../data/services';
+  import { getAttribution } from '../lib/attribution';
+  import { track } from '../lib/analytics';
+
+  const form = document.getElementById('booking-form') as HTMLFormElement;
+  const $ = <T extends Element = HTMLElement>(sel: string) => form.querySelector<T>(sel)!;
+  const $$ = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
+
+  // ── Preselect from URL (?package=full-detail&size=midsize) ──
+  const params = new URLSearchParams(location.search);
+  const setRadio = (name: string, value: string | null) => {
+    if (!value) return;
+    const el = form.querySelector<HTMLInputElement>(`input[name="${name}"][value="${CSS.escape(value)}"]`);
+    if (el) el.checked = true;
+  };
+  setRadio('package', params.get('package'));
+  setRadio('size', params.get('size'));
+
+  // ── Date: earliest is tomorrow ──
+  const dateInput = $<HTMLInputElement>('[data-date]');
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  dateInput.min = iso(tomorrow);
+  const openDays: string[] = JSON.parse(form.dataset.openDays!);
+  const dayName = (value: string) => new Date(`${value}T12:00:00`).toLocaleDateString('en-US', { weekday: 'long' });
+
+  $<HTMLInputElement>('[data-started]').value = String(Date.now());
+
+  // ── Live pricing ──
+  const money = (n: number) => `$${n.toLocaleString('en-US')}`;
+  const get = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
+  const addOnBoxes = $$<HTMLInputElement>('#booking-form input[name="addons"]');
+  const noAddOns = $<HTMLInputElement>('input[name="no_addons"]');
+
+  function update() {
+    const pkgSlug = get('package');
+    const size = (get('size') || 'sedan') as VehicleSize;
+    const pkg = packageBySlug(pkgSlug);
+
+    // Package prices for chosen size
+    $$('[data-pkg-price]').forEach((el) => {
+      el.textContent = money(JSON.parse(el.dataset.pkgPrice!)[size]);
+    });
+
+    // Add-ons already included in this package
+    $$<HTMLElement>('[data-addon]').forEach((label) => {
+      const included = (JSON.parse(label.dataset.includedIn!) as string[]).includes(pkgSlug);
+      const input = label.querySelector('input')!;
+      const price = label.querySelector('.addon-price')!;
+      label.dataset.included = String(included);
+      input.disabled = included;
+      if (included) input.checked = false;
+      price.textContent = included ? 'Included' : label.dataset.priceLabel ?? price.textContent;
+    });
+
+    const chosen = addOnBoxes.filter((b) => b.checked).map((b) => b.value);
+    const result = priceFor({ packageSlug: pkgSlug, size, addOnIds: chosen });
+    if (!result || !pkg) return;
+
+    $('[data-sum-package]').textContent = pkg.name;
+    $('[data-sum-size]').textContent = vehicleSizes.find((v) => v.id === size)!.name;
+    $('[data-sum-base]').textContent = money(result.base);
+    $('[data-sum-lines]').innerHTML = result.lines
+      .map(
+        (l) =>
+          `<div class="flex justify-between gap-4"><dt class="text-fog-300">${l.name}</dt><dd class="font-semibold whitespace-nowrap text-white">${l.price === null ? l.label : money(l.price)}</dd></div>`,
+      )
+      .join('');
+    $$('[data-sum-total]').forEach((el) => (el.textContent = money(result.total)));
+    $('[data-sum-quoted]').classList.toggle('hidden', !result.quotedOnArrival);
+    $('[data-sum-deposit]').textContent = money(pkg.deposit);
+    $('[data-deposit]').textContent = money(pkg.deposit);
+  }
+
+  // Remember original price labels so "Included" can be undone
+  $$<HTMLElement>('[data-addon]').forEach((l) => (l.dataset.priceLabel = l.querySelector('.addon-price')!.textContent ?? ''));
+
+  form.addEventListener('input', (e) => (e.target as HTMLElement).removeAttribute('aria-invalid'));
+  form.addEventListener('change', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (t === noAddOns && noAddOns.checked) addOnBoxes.forEach((b) => (b.checked = false));
+    if (t.name === 'addons' && t.checked) noAddOns.checked = false;
+    if (t.name === 'mode') toggleMode();
+    update();
+  });
+
+  // ── Mobile vs drop-off ──
+  function toggleMode() {
+    const mobile = (get('mode') || form.querySelector<HTMLInputElement>('input[name="mode"]')?.value) === 'mobile';
+    form.querySelectorAll<HTMLElement>('[data-mobile-only]').forEach((el) => (el.hidden = !mobile));
+    form.querySelectorAll<HTMLInputElement>('[data-required-if-mobile]').forEach((el) => (el.required = mobile));
+  }
+  toggleMode();
+  update();
+
+  // ── Photos: preview + client-side compression ──
+  const MAX_PHOTOS = 6;
+  let photos: File[] = [];
+  const photoInput = $<HTMLInputElement>('[data-photo-input]');
+  const photoList = $('[data-photo-list]');
+  const renderPhotos = () => {
+    photoList.innerHTML = '';
+    photos.forEach((file, i) => {
+      const li = document.createElement('li');
+      li.className = 'relative aspect-square overflow-hidden rounded-xl border border-white/10';
+      const img = document.createElement('img');
+      img.src = URL.createObjectURL(file);
+      img.alt = `Photo ${i + 1}`;
+      img.className = 'size-full object-cover';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'absolute right-1 top-1 grid size-7 place-items-center rounded-full bg-black/70 text-white text-sm';
+      btn.setAttribute('aria-label', `Remove photo ${i + 1}`);
+      btn.textContent = '×';
+      btn.onclick = () => { photos.splice(i, 1); renderPhotos(); };
+      li.append(img, btn);
+      photoList.append(li);
+    });
+  };
+  photoInput.addEventListener('change', () => {
+    photos = [...photos, ...Array.from(photoInput.files ?? [])].filter((f) => f.type.startsWith('image/')).slice(0, MAX_PHOTOS);
+    photoInput.value = '';
+    renderPhotos();
+  });
+
+  async function compress(file: File): Promise<Blob> {
+    try {
+      const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
+      const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.round(bmp.width * scale);
+      canvas.height = Math.round(bmp.height * scale);
+      canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
+      return await new Promise((res) => canvas.toBlob((b) => res(b ?? file), 'image/jpeg', 0.8));
+    } catch {
+      return file; // e.g. HEIC on browsers that can't decode it: send original
+    }
+  }
+
+  // ── Validation ──
+  const errorBox = $('[data-error]');
+  const showError = (msg: string, focus?: HTMLElement | null) => {
+    errorBox.textContent = msg;
+    errorBox.classList.remove('hidden');
+    (focus ?? errorBox).scrollIntoView({ behavior: 'smooth', block: 'center' });
+    focus?.focus({ preventScroll: true });
+  };
+
+  function validate(): boolean {
+    form.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    for (const el of Array.from(form.elements) as HTMLInputElement[]) {
+      if (!el.willValidate || el.closest('[hidden]')) continue;
+      if (!el.checkValidity()) {
+        el.setAttribute('aria-invalid', 'true');
+        const label = el.name === 'policy' ? 'Please agree to the Booking & Deposit Policy.' : el.validationMessage;
+        showError(label, el.type === 'checkbox' || el.type === 'radio' ? el.closest('label') : el);
+        return false;
+      }
+    }
+    if (dateInput.value && !openDays.includes(dayName(dateInput.value))) {
+      dateInput.setAttribute('aria-invalid', 'true');
+      showError(`We’re closed on ${dayName(dateInput.value)}s. Please pick another day.`, dateInput);
+      return false;
+    }
+    errorBox.classList.add('hidden');
+    return true;
+  }
+
+  // ── Submit ──
+  const submitBtn = $<HTMLButtonElement>('[data-submit]');
+  const submitLabel = $('[data-submit-label]');
+  $$('[data-jump-submit]').forEach((b) => b.addEventListener('click', () => submitBtn.scrollIntoView({ behavior: 'smooth', block: 'center' })));
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+
+    submitBtn.disabled = true;
+    submitLabel.textContent = photos.length ? 'Uploading photos…' : 'Booking…';
+    $<HTMLInputElement>('[data-attribution]').value = JSON.stringify(getAttribution());
+
+    const data = new FormData(form);
+    data.delete('photos');
+    for (const [i, file] of photos.entries()) {
+      const blob = await compress(file);
+      data.append('photos', blob, `photo-${i + 1}.jpg`);
+    }
+
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.ok) throw new Error(json.error || 'Something went wrong.');
+
+      const pkg = packageBySlug(String(data.get('package')))!;
+      track('generate_lead', { value: json.total, currency: 'USD', package: pkg.slug });
+      sessionStorage.setItem('aad_booking', JSON.stringify(json));
+      location.href = `/thanks?id=${encodeURIComponent(json.id)}`;
+    } catch (err) {
+      submitBtn.disabled = false;
+      submitLabel.textContent = 'Confirm My Appointment';
+      showError(`${(err as Error).message} You can also call or text us and we’ll book you in.`);
+    }
+  });
+</script>

@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Marquee from '../components/Marquee.astro';
+import Pricing from '../components/Pricing.astro';
+import AddOns from '../components/AddOns.astro';
+import Process from '../components/Process.astro';
+import WhyUs from '../components/WhyUs.astro';
+import WorkShowcase from '../components/WorkShowcase.astro';
+import Reviews from '../components/Reviews.astro';
+import ServiceArea from '../components/ServiceArea.astro';
+import Faq from '../components/Faq.astro';
+import CtaBand from '../components/CtaBand.astro';
+import { faqs } from '../data/faqs';
+import { faqSchema } from '../lib/schema';
+import { business } from '../data/business';
+import { lowestPrice } from '../data/services';
+---
+
+<Base
+  rawTitle
+  title={`Auto Detailing in Ogden, UT | ${business.name}`}
+  description={`Ogden’s trusted auto detailing. Interior & exterior packages from $${lowestPrice} with upfront pricing by vehicle size, mobile or drop-off. Book online in a minute.`}
+  schema={[faqSchema(faqs)]}
+>
+  <Hero />
+  <Marquee />
+  <Pricing />
+  <AddOns />
+  <Process />
+  <WhyUs />
+  <WorkShowcase />
+  <Reviews />
+  <ServiceArea />
+  <Faq items={faqs.slice(0, 6)} />
+  <CtaBand />
+</Base>

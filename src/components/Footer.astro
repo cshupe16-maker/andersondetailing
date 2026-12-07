@@ -1,0 +1,103 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { business, hoursSummary, telHref, smsHref } from '../data/business';
+import { packages } from '../data/services';
+const year = new Date().getFullYear();
+---
+
+<footer class="relative border-t border-white/[0.08] bg-ink-950 pb-28 pt-20 md:pb-12">
+  <div class="container-x">
+    <div class="grid gap-12 md:grid-cols-12">
+      <div class="md:col-span-4">
+        <Logo />
+        <p class="mt-5 max-w-xs text-sm leading-relaxed text-fog-400">{business.tagline}</p>
+        <div class="mt-6 flex gap-2">
+          {business.social.instagram && (
+            <a href={business.social.instagram} target="_blank" rel="noopener" aria-label="Instagram" class="grid size-10 place-items-center rounded-full border border-white/10 text-fog-300 transition hover:border-white/30 hover:text-white">
+              <Icon name="instagram" size={18} />
+            </a>
+          )}
+          {business.social.facebook && (
+            <a href={business.social.facebook} target="_blank" rel="noopener" aria-label="Facebook" class="grid size-10 place-items-center rounded-full border border-white/10 text-fog-300 transition hover:border-white/30 hover:text-white">
+              <Icon name="facebook" size={18} />
+            </a>
+          )}
+          {business.google.mapsUrl && (
+            <a href={business.google.mapsUrl} target="_blank" rel="noopener" aria-label="Find us on Google Maps" class="grid size-10 place-items-center rounded-full border border-white/10 text-fog-300 transition hover:border-white/30 hover:text-white">
+              <Icon name="map" size={18} />
+            </a>
+          )}
+        </div>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="eyebrow !text-fog-400">Services</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          {packages.map((p) => (
+            <li><a href={`/services/${p.slug}`} class="text-fog-200 transition hover:text-white">{p.name}</a></li>
+          ))}
+          <li><a href="/services#add-ons" class="text-fog-200 transition hover:text-white">Add-ons</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-2">
+        <h2 class="eyebrow !text-fog-400">Company</h2>
+        <ul class="mt-5 space-y-3 text-sm">
+          <li><a href="/book" class="text-fog-200 hover:text-white">Book Your Detail</a></li>
+          <li><a href="/gallery" class="text-fog-200 hover:text-white">Our Work</a></li>
+          <li><a href="/service-area" class="text-fog-200 hover:text-white">Service Area</a></li>
+          <li><a href="/about" class="text-fog-200 hover:text-white">About</a></li>
+          <li><a href="/faq" class="text-fog-200 hover:text-white">FAQ</a></li>
+          <li><a href="/contact" class="text-fog-200 hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+
+      <div class="md:col-span-3">
+        <h2 class="eyebrow !text-fog-400">Get in touch</h2>
+        <!-- NAP block: must match Google Business Profile exactly. -->
+        <address class="mt-5 space-y-3 text-sm not-italic">
+          <a href={telHref} class="flex items-center gap-3 text-fog-100 hover:text-white">
+            <Icon name="phone" size={16} class="text-accent" />{business.phone}
+          </a>
+          {business.acceptsTexts && (
+            <a href={smsHref} class="flex items-center gap-3 text-fog-200 hover:text-white">
+              <Icon name="message" size={16} class="text-accent" />Text us
+            </a>
+          )}
+          <a href={`mailto:${business.email}`} class="flex items-center gap-3 text-fog-200 hover:text-white">
+            <Icon name="mail" size={16} class="text-accent" />{business.email}
+          </a>
+          <p class="flex items-start gap-3 text-fog-200">
+            <Icon name="map" size={16} class="mt-0.5 shrink-0 text-accent" />
+            <span>
+              {business.address.street ? `${business.address.street}, ` : ''}
+              {business.address.city}, {business.address.region} {business.address.postalCode}
+              {business.serviceModes.mobile && <span class="block text-fog-400">Mobile service available</span>}
+            </span>
+          </p>
+          <div class="flex items-start gap-3 text-fog-200">
+            <Icon name="clock" size={16} class="mt-0.5 shrink-0 text-accent" />
+            <span>
+              {hoursSummary().map((h) => <span class="block">{h}</span>)}
+              <span class="block text-fog-400">{business.hoursNote}</span>
+            </span>
+          </div>
+        </address>
+      </div>
+    </div>
+
+    <div class="mt-16 flex flex-col gap-4 border-t border-white/[0.08] pt-8 text-xs text-fog-400 sm:flex-row sm:items-center sm:justify-between">
+      <p>© {year} {business.name}. All rights reserved.</p>
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <a href="/privacy" class="hover:text-white">Privacy</a>
+        <a href="/terms" class="hover:text-white">Terms &amp; SMS</a>
+        {business.credit && (
+          business.credit.url
+            ? <a href={business.credit.url} target="_blank" rel="noopener" class="hover:text-white">{business.credit.label}</a>
+            : <span>{business.credit.label}</span>
+        )}
+      </div>
+    </div>
+  </div>
+</footer>

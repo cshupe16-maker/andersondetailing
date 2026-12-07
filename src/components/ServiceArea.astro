@@ -1,0 +1,45 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+interface Props { headingAs?: 'h1' | 'h2'; showMap?: boolean }
+const { headingAs = 'h2', showMap = true } = Astro.props;
+const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${business.address.city}, ${business.address.region}`)}&z=10&output=embed`;
+---
+
+<section class="section">
+  <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-6">
+      <SectionHeading
+        size="md"
+        as={headingAs}
+        eyebrow="Service area"
+        title={`Proudly serving<br/>${business.address.city} &amp; beyond`}
+        subtitle={`Based in ${business.address.city}, serving ${business.counties.join(' and ')}. ${business.serviceModes.mobile ? 'Mobile service brings the detail to your driveway.' : ''}`}
+      />
+      <ul class="mt-8 flex flex-wrap gap-2" data-reveal>
+        {business.serviceAreas.map((c, i) => (
+          <li class:list={['rounded-full border px-4 py-2 text-sm', i === 0 ? 'border-accent/50 bg-accent/10 font-semibold text-accent' : 'border-white/10 text-fog-200']}>
+            {c}
+          </li>
+        ))}
+      </ul>
+      <p class="mt-6 flex items-center gap-2 text-sm text-fog-400" data-reveal>
+        <Icon name="map" size={16} class="text-accent" /> Not on the list? Ask. We can usually make it work.
+      </p>
+    </div>
+    {showMap && (
+      <div class="lg:col-span-6" data-reveal>
+        <div class="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-ink-900">
+          <iframe
+            title={`Map of the ${business.address.city}, Utah service area`}
+            src={mapSrc}
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            class="absolute inset-0 size-full [filter:invert(0.92)_hue-rotate(180deg)_saturate(0.6)_contrast(0.9)]"
+          ></iframe>
+        </div>
+      </div>
+    )}
+  </div>
+</section>

@@ -1,0 +1,73 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { business, telHref } from '../data/business';
+---
+
+<Base title="Appointment requested" noindex>
+  <section class="relative isolate overflow-hidden pb-24 pt-36 sm:pt-44">
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgb(62_198_255/0.22),transparent_70%)]"></div>
+    <div class="container-x max-w-3xl text-center">
+      <span class="mx-auto grid size-20 place-items-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/40">
+        <Icon name="check" size={38} stroke={2.4} />
+      </span>
+      <h1 class="display-xl chrome-text mt-8 text-[clamp(2.4rem,6vw,4.6rem)]" data-title>You’re on the list!</h1>
+      <p class="mx-auto mt-6 max-w-xl text-lg text-fog-300" data-lead>
+        We got your booking request and will text you shortly to confirm your exact time.
+      </p>
+
+      <div class="card mx-auto mt-10 max-w-xl p-7 text-left" data-summary hidden>
+        <p class="eyebrow">Booking <span data-id></span></p>
+        <dl class="mt-5 space-y-3 text-sm">
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Package</dt><dd class="text-right font-semibold text-white" data-f="packageName"></dd></div>
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Vehicle</dt><dd class="text-right text-white" data-f="sizeName"></dd></div>
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Requested</dt><dd class="text-right text-white" data-f="when"></dd></div>
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Estimated total</dt><dd class="text-right font-semibold text-white" data-f="totalLabel"></dd></div>
+        </dl>
+      </div>
+
+      <div class="mt-10" data-deposit-box hidden>
+        <a href="#" class="btn-primary !px-9 !py-4 text-base" data-deposit-link data-track="deposit_click">
+          <Icon name="shield" size={19} /><span>Pay <span data-deposit-amount></span> deposit to lock it in</span>
+        </a>
+        <p class="mt-3 text-xs text-fog-400">Secure checkout. Credited in full to your final bill.</p>
+      </div>
+      <p class="mx-auto mt-8 max-w-lg text-sm text-fog-400" data-deposit-later>
+        We’ll send a secure link for your deposit with your confirmation. Your deposit is credited in full to your final bill.
+      </p>
+
+      <div class="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
+        <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Questions? {business.phone}</a>
+        <a href="/" class="btn-ghost">Back to home</a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  import { track } from '../lib/analytics';
+  const params = new URLSearchParams(location.search);
+  const $ = (s: string) => document.querySelector<HTMLElement>(s)!;
+
+  if (params.get('paid') === '1') {
+    $('[data-title]').textContent = 'You’re locked in!';
+    $('[data-lead]').textContent = 'Deposit received. See you soon — we’ll send a reminder before your appointment.';
+    $('[data-deposit-later]').hidden = true;
+    track('deposit_paid');
+  } else {
+    try {
+      const b = JSON.parse(sessionStorage.getItem('aad_booking') ?? 'null');
+      if (b && b.id === params.get('id')) {
+        $('[data-summary]').hidden = false;
+        $('[data-id]').textContent = `#${b.id}`;
+        for (const el of document.querySelectorAll<HTMLElement>('[data-f]')) el.textContent = b[el.dataset.f!] ?? '';
+        if (b.depositUrl) {
+          $('[data-deposit-box]').hidden = false;
+          $('[data-deposit-later]').hidden = true;
+          ($('[data-deposit-link]') as HTMLAnchorElement).href = b.depositUrl;
+          $('[data-deposit-amount]').textContent = `$${b.deposit}`;
+        }
+      }
+    } catch { /* no session: generic message is fine */ }
+  }
+</script>

@@ -1,0 +1,34 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+
+const points = [
+  { icon: 'droplet', title: 'Built for Utah weather', body: 'Winter road salt and mag-chloride, summer dust, hard-water spots. Our process targets what Northern Utah actually throws at your vehicle.' },
+  { icon: 'shield', title: 'Safe for all finishes', body: 'Hand-wash methods, clean microfiber and pH-appropriate products. Safe on clear coat, ceramic coatings, leather, and piano-black trim.' },
+  { icon: 'bolt', title: 'Transparent pricing', body: 'Every price is on this page, by vehicle size. Anything extra is always approved by you before we start.' },
+  { icon: 'checkCircle', title: '100% satisfaction guarantee', body: 'We do a final walk-around with you. If something is not right, we fix it. Simple as that.' },
+] as const;
+---
+
+<section class="section overflow-hidden">
+  <div class="pointer-events-none absolute right-[-20%] top-1/2 size-[640px] -translate-y-1/2 rounded-full bg-accent/[0.07] blur-[120px]"></div>
+  <div class="container-x grid gap-14 lg:grid-cols-12 lg:items-center">
+    <div class="lg:col-span-5">
+      <SectionHeading
+        size="md"
+        eyebrow="Why Anderson"
+        title="Zero shortcuts.<br/><span class='accent-text'>New-car feel.</span>"
+        subtitle="A clean car should not be a gamble. You get the same careful process, every vehicle, every time."
+      />
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:col-span-7">
+      {points.map((p, i) => (
+        <div class="card p-7" data-reveal style={`--reveal-delay:${i * 80}ms`}>
+          <span class="grid size-11 place-items-center rounded-xl bg-accent/10 text-accent"><Icon name={p.icon} size={21} /></span>
+          <h3 class="mt-5 text-lg font-bold text-white">{p.title}</h3>
+          <p class="mt-2 text-sm leading-relaxed text-fog-400">{p.body}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>

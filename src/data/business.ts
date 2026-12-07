@@ -1,0 +1,181 @@
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  ANDERSON AUTO DETAILING — SINGLE SOURCE OF TRUTH
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  Every page, the Google structured data (JSON-LD), the footer, the quote tool
+ *  and the emails read from this file. Change a fact here and it updates
+ *  everywhere.
+ *
+ *  Anything marked `TODO:` is a placeholder that MUST be confirmed with
+ *  Anderson before launch. Run `npm run check:launch` to list what's left.
+ *
+ *  NAP RULE (Name / Address / Phone): whatever goes here must match the
+ *  Google Business Profile character-for-character. Google cross-checks it.
+ */
+
+export const business = {
+  name: 'Anderson Auto Detailing',
+  shortName: 'Anderson',
+  legalName: 'TODO: Owner legal name / LLC name',
+  domain: 'andersondetail.com',
+  url: 'https://andersondetail.com',
+
+  /** One-line pitch used in meta descriptions and social cards. */
+  tagline: 'Ogden’s trusted auto detailing, done right every time. Transparent pricing, zero shortcuts.',
+
+  hero: {
+    headline: 'Ogden’s Trusted Auto Detailing',
+    headlineAccent: 'Done Right, Every Time.',
+    subheadline:
+      'From Utah winter road salt to everyday family messes, we bring back that new-car feel with transparent pricing and zero shortcuts.',
+    cta: 'Book Your Detail',
+  },
+
+  /** Trust bar under the hero. */
+  trustPoints: ['100% Satisfaction Guarantee', 'Safe for All Finishes', 'Easy Online Booking'],
+
+  // TODO: real business phone (the one that will be on Google Business Profile).
+  // 555-0100 is a reserved fictional number so nothing rings by accident.
+  phone: '(801) 555-0100',
+  phoneE164: '+18015550100',
+  /** Show "Text us" buttons. Turn off if the number can't receive texts. */
+  acceptsTexts: true,
+
+  // TODO: confirm. Set up free forwarding with Cloudflare Email Routing → owner's Gmail.
+  email: 'hello@andersondetail.com',
+
+  /**
+   * How customers get their car to us. The booking form shows a choice when
+   * both are on. TODO: confirm both are offered (copy mentions drop-off AND
+   * "gate code if mobile").
+   */
+  serviceModes: { mobile: true, dropOff: true },
+  /** Shown to drop-off customers after they book. TODO: real drop-off location. */
+  dropOffNote: 'We’ll text you the drop-off location when we confirm your appointment.',
+
+  address: {
+    /**
+     * TODO: If customers drop off at a public location, put the street address
+     * here AND on Google Business Profile. Leave empty for a service-area-only
+     * business (home-based) — Google then hides the address.
+     */
+    street: '',
+    city: 'Ogden',
+    region: 'UT',
+    postalCode: '84401',
+    country: 'US',
+  },
+  /** Center of the service area (downtown Ogden). Used for the map + schema. */
+  geo: { lat: 41.223, lng: -111.9738 },
+
+  /**
+   * TODO: confirm real hours. 24h format. Days omitted = closed.
+   * Must match Google Business Profile hours.
+   */
+  hours: [
+    { days: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '18:00' },
+    { days: ['Saturday'], opens: '08:00', closes: '16:00' },
+  ],
+  hoursNote: 'By appointment',
+
+  priceRange: '$$',
+
+  social: {
+    instagram: 'https://www.instagram.com/andersonautodetailing_ogden/',
+    instagramHandle: '@andersonautodetailing_ogden',
+    facebook: '', // TODO: add if they have one
+    tiktok: '',
+  },
+
+  google: {
+    /**
+     * TODO: once the Business Profile is verified, paste the "Ask for reviews"
+     * short link here (Google Business Profile → Read reviews → Get more reviews).
+     * andersondetail.com/review will then redirect to it — handy for follow-up texts.
+     */
+    reviewUrl: '',
+    /** TODO: Maps "share" link to the Business Profile (used in sameAs + footer). */
+    mapsUrl: '',
+  },
+
+  /**
+   * Cities served. First one is the home base.
+   * TODO: confirm the real radius / any travel fee.
+   */
+  serviceAreas: [
+    'Ogden',
+    'North Ogden',
+    'South Ogden',
+    'Roy',
+    'Riverdale',
+    'Washington Terrace',
+    'Pleasant View',
+    'Harrisville',
+    'Farr West',
+    'Plain City',
+    'West Haven',
+    'Hooper',
+    'Huntsville',
+    'Eden',
+    'Layton',
+    'Clearfield',
+    'Syracuse',
+    'Kaysville',
+  ],
+  counties: ['Weber County', 'Davis County'],
+
+
+  /**
+   * TODO: Deposit payment links, one per package (amounts live in services.ts).
+   * Stripe → Payment Links (or Square → Payment Links). In Stripe, set
+   * "After payment → redirect to" https://andersondetail.com/thanks?paid=1
+   * When a link is set, the booking confirmation shows a "Pay deposit" button;
+   * otherwise it tells the customer we'll text them a deposit link.
+   */
+  depositLinks: {
+    'express-refresh': '',
+    'full-detail': '',
+    'showroom-restoration': '',
+  } as Record<string, string>,
+
+  /** Time windows offered on the booking form. TODO: confirm with Anderson. */
+  timeWindows: ['Morning (8–11am)', 'Midday (11am–2pm)', 'Afternoon (2–5pm)'],
+
+  about: {
+    /** TODO: replace with the owner's real story, in their own words. */
+    owner: 'TODO: Owner first name',
+    story: [
+      'Anderson Auto Detailing is a locally run detailing business in Ogden, Utah. We started it for a simple reason: most people want their car properly cleaned, at a fair price they know up front, by someone who does not cut corners.',
+      'Every vehicle gets the same care, whether it is a daily-driven minivan or a weekend toy: safe wash methods, the right products for each surface, and a final walk-around with you before we call it done. If you are not happy, we make it right. That is our 100% satisfaction guarantee.',
+    ],
+  },
+
+  /** Small footer credit. Set to null to hide. */
+  credit: { label: 'Site by Tetherix Studio', url: '' },
+} as const;
+
+export type Business = typeof business;
+
+/** "Mon–Fri 8am–6pm" style summary for compact UI. */
+export function hoursSummary(): string[] {
+  const short: Record<string, string> = {
+    Monday: 'Mon', Tuesday: 'Tue', Wednesday: 'Wed', Thursday: 'Thu',
+    Friday: 'Fri', Saturday: 'Sat', Sunday: 'Sun',
+  };
+  const fmt = (t: string) => {
+    const [h, m] = t.split(':').map(Number);
+    const suffix = h >= 12 ? 'pm' : 'am';
+    const hr = h % 12 === 0 ? 12 : h % 12;
+    return m ? `${hr}:${String(m).padStart(2, '0')}${suffix}` : `${hr}${suffix}`;
+  };
+  return business.hours.map((h) => {
+    const days =
+      h.days.length > 2
+        ? `${short[h.days[0]]}–${short[h.days[h.days.length - 1]]}`
+        : h.days.map((d) => short[d]).join(', ');
+    return `${days} ${fmt(h.opens)}–${fmt(h.closes)}`;
+  });
+}
+
+export const telHref = `tel:${business.phoneE164}`;
+export const smsHref = `sms:${business.phoneE164}`;

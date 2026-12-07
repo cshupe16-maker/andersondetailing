@@ -1,0 +1,32 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+interface Props {
+  items: { q: string; a: string }[];
+  title?: string;
+  eyebrow?: string;
+  headingAs?: 'h1' | 'h2';
+}
+const { items, title = 'Questions, answered.', eyebrow = 'FAQ', headingAs = 'h2' } = Astro.props;
+---
+
+<section class="section">
+  <div class="container-x grid gap-12 lg:grid-cols-12">
+    <div class="lg:col-span-4">
+      <SectionHeading size="md" as={headingAs} eyebrow={eyebrow} title={title} subtitle="Still curious? Call or text anytime." />
+    </div>
+    <div class="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-8">
+      {items.map((f) => (
+        <details class="faq group py-1" data-reveal>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-semibold text-white [&::-webkit-details-marker]:hidden">
+            {f.q}
+            <span class="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-accent transition-transform duration-300 group-open:rotate-45">
+              <Icon name="plus" size={18} />
+            </span>
+          </summary>
+          <p class="max-w-2xl pb-6 leading-relaxed text-fog-300">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

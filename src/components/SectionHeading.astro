@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  align?: 'left' | 'center';
+  as?: 'h1' | 'h2';
+  /** Use 'md' when the heading sits in a narrow column. */
+  size?: 'lg' | 'md';
+  class?: string;
+}
+const { eyebrow, title, subtitle, align = 'left', as: Tag = 'h2', size = 'lg', class: className = '' } = Astro.props;
+const sizeClass = size === 'md' ? 'text-[clamp(1.9rem,3.2vw,2.7rem)]' : 'text-[clamp(2rem,4.6vw,3.6rem)]';
+---
+
+<div class:list={['max-w-3xl', align === 'center' && 'mx-auto text-center', className]} data-reveal>
+  {eyebrow && (
+    <p class:list={['eyebrow flex items-center gap-3', align === 'center' && 'justify-center']}>
+      <span class="h-px w-8 bg-accent/70"></span>{eyebrow}
+    </p>
+  )}
+  <Tag class:list={['display-lg mt-4 text-white', sizeClass]} set:html={title} />
+  {subtitle && <p class="mt-5 text-lg leading-relaxed text-fog-300">{subtitle}</p>}
+</div>

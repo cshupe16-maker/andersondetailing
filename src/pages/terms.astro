@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import { business } from '../data/business';
+import { packages, conditionDisclaimer } from '../data/services';
+const updated = 'December 7, 2026';
+---
+
+<Base title="Terms, Booking Policy & SMS Terms" description={`Booking & deposit policy, service terms and SMS terms for ${business.name}.`}>
+  <section class="pb-24 pt-36 sm:pt-44">
+    <div class="container-x max-w-3xl">
+      <p class="eyebrow">Legal</p>
+      <h1 class="display-lg mt-4 text-5xl text-white">Terms &amp; Policies</h1>
+      <p class="mt-4 text-sm text-fog-400">Last updated {updated}</p>
+      <div class="prose-dark mt-10">
+        <p>These terms apply when you book or receive services from {business.name} or use {business.domain}.</p>
+
+        <h2 id="booking-policy">Booking &amp; Deposit Policy</h2>
+        <ul>
+          <li><strong>Deposits.</strong> A deposit is required to hold your appointment: {packages.map((p) => `$${p.deposit} for ${p.name}`).join(', ')}. Your deposit is credited in full toward your final bill.</li>
+          <li><strong>Rescheduling.</strong> If you reschedule 24 or more hours before your appointment, your deposit rolls over to the new date at no charge.</li>
+          <li><strong>Late cancellations and no-shows.</strong> If you cancel with less than 24 hours’ notice, or do not show up, your deposit is forfeited and rebooking requires a new deposit.</li>
+          <li><strong>Grace period.</strong> We will wait 15 minutes past the scheduled arrival or drop-off time before marking an appointment as a no-show.</li>
+          <li><strong>Weather and safety.</strong> If we need to move your appointment because of severe weather or safety concerns, you may choose a free reschedule or a full refund of your deposit.</li>
+          <li><strong>Agreement.</strong> By checking the policy box when you book, you agree to this Booking &amp; Deposit Policy.</li>
+        </ul>
+
+        <h2>Pricing</h2>
+        <p>Package prices are based on vehicle size and listed on our website. {conditionDisclaimer} Add-ons are priced as listed; heavy pet hair removal is billed hourly and quoted on arrival. The remaining balance is due when the service is complete.</p>
+
+        <h2>Mobile service</h2>
+        <p>For mobile appointments, please make sure we have legal, safe access to the vehicle and enough room to work around it, and let us know about gate codes or parking rules. Remove valuables and personal items before your appointment. We are not responsible for items left in the vehicle.</p>
+
+        <h2>Satisfaction guarantee</h2>
+        <p>We walk around the vehicle with you when the work is done. If something is not right, tell us before we leave (or within 24 hours for drop-offs) and we will make it right. Pre-existing damage such as scratches through the clear coat, worn or torn upholstery, permanent stains, or failing paint may not be fully correctable.</p>
+
+        <h2 id="sms">SMS Terms</h2>
+        <ul>
+          <li><strong>Program.</strong> {business.name} appointment notifications: booking confirmations, appointment reminders, service updates and follow-ups.</li>
+          <li><strong>Opt-in.</strong> You opt in by checking the SMS consent box on our booking form or by texting us first. Consent is not a condition of purchase.</li>
+          <li><strong>Frequency.</strong> Message frequency varies based on your appointments.</li>
+          <li><strong>Cost.</strong> Message and data rates may apply.</li>
+          <li><strong>Opt-out.</strong> Reply <strong>STOP</strong> at any time to stop receiving messages. You will receive one final message confirming you have been unsubscribed.</li>
+          <li><strong>Help.</strong> Reply <strong>HELP</strong> for help, or contact us at {business.phone} or <a href={`mailto:${business.email}`}>{business.email}</a>.</li>
+          <li>Carriers are not liable for delayed or undelivered messages.</li>
+          <li>See our <a href="/privacy#sms">Privacy Policy</a> for how we handle your information. We do not share mobile opt-in data with third parties for marketing.</li>
+        </ul>
+
+        <h2>Website</h2>
+        <p>Content on this site is provided for general information. Prices and services may change; the price confirmed for your booking is the price you pay, subject to the condition policy above.</p>
+
+        <h2>Contact</h2>
+        <p>{business.name} · {business.address.city}, {business.address.region} · {business.phone} · <a href={`mailto:${business.email}`}>{business.email}</a></p>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,36 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Icon from './Icon.astro';
+import { addOns, packageBySlug } from '../data/services';
+---
+
+<section id="add-ons" class="section scroll-mt-20 !pt-4">
+  <div class="container-x">
+    <div class="card overflow-hidden p-8 sm:p-12">
+      <div class="pointer-events-none absolute -left-24 -top-24 size-72 rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="grid gap-10 lg:grid-cols-12">
+        <div class="lg:col-span-4">
+          <SectionHeading size="md" eyebrow="Add-ons" title="Customize Your Clean" subtitle="Target specific problem areas or upgrade your protection." />
+          <a href="/book" class="btn-ghost mt-8" data-track="cta_book_addons">Build your detail <Icon name="arrow" size={18} /></a>
+        </div>
+        <ul class="grid gap-3 sm:grid-cols-2 lg:col-span-8">
+          {addOns.map((a, i) => (
+            <li class="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition hover:border-white/15 hover:bg-white/[0.04]" data-reveal style={`--reveal-delay:${i * 50}ms`}>
+              <div class="flex items-baseline justify-between gap-4">
+                <h3 class="font-semibold text-white">{a.name}</h3>
+                <span class="shrink-0 font-display font-extrabold whitespace-nowrap text-accent" style="font-stretch:110%">{a.priceLabel}</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-fog-400">{a.description}</p>
+              {a.includedIn.length > 0 && (
+                <p class="mt-3 text-xs text-fog-400">
+                  <Icon name="check" size={13} class="-mt-0.5 mr-1 inline text-accent" />
+                  Included in {a.includedIn.map((s) => packageBySlug(s)?.name).join(' & ')}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>

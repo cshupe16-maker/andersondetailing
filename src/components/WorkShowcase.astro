@@ -1,0 +1,64 @@
+---
+import { Image } from 'astro:assets';
+import SectionHeading from './SectionHeading.astro';
+import BeforeAfter from './BeforeAfter.astro';
+import Icon from './Icon.astro';
+import { photos, pairs, hasWork } from '../lib/gallery';
+import { business } from '../data/business';
+
+interface Props { limit?: number; showHeading?: boolean }
+const { limit = 6, showHeading = true } = Astro.props;
+const shown = photos.slice(0, limit);
+---
+
+<section class="section">
+  <div class="container-x">
+    {showHeading && (
+      <div class="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+        <SectionHeading eyebrow="Our work" title="The proof is in<br/>the shine." />
+        <a href={business.social.instagram} target="_blank" rel="noopener" class="btn-ghost shrink-0" data-reveal>
+          <Icon name="instagram" size={18} /> {business.social.instagramHandle}
+        </a>
+      </div>
+    )}
+
+    {hasWork ? (
+      <div class="mt-12 space-y-5">
+        {pairs.length > 0 && (
+          <div class="grid gap-5 lg:grid-cols-2">
+            {pairs.slice(0, 2).map((p) => <BeforeAfter before={p.before} after={p.after} />)}
+          </div>
+        )}
+        {shown.length > 0 && (
+          <div class="columns-2 gap-5 md:columns-3 [&>*]:mb-5">
+            {shown.map((p, i) => (
+              <figure class="group relative overflow-hidden rounded-3xl border border-white/[0.08] break-inside-avoid" data-reveal style={`--reveal-delay:${(i % 3) * 80}ms`}>
+                <Image src={p.src} alt={p.alt} widths={[400, 700, 1000]} sizes="(min-width: 768px) 33vw, 50vw" class="w-full transition-transform duration-700 group-hover:scale-[1.04]" />
+              </figure>
+            ))}
+          </div>
+        )}
+      </div>
+    ) : (
+      <a
+        href={business.social.instagram}
+        target="_blank"
+        rel="noopener"
+        class="card group mt-12 flex flex-col items-start gap-8 overflow-hidden p-8 sm:flex-row sm:items-center sm:justify-between sm:p-12"
+        data-reveal
+      >
+        <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgb(225_48_108/0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgb(62_198_255/0.14),transparent_55%)]"></div>
+        <div class="relative flex items-center gap-6">
+          <span class="grid size-16 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#f58529] via-[#dd2a7b] to-[#8134af] text-white">
+            <Icon name="instagram" size={30} />
+          </span>
+          <div>
+            <p class="font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%">See the latest work</p>
+            <p class="mt-1 text-fog-300">Fresh before &amp; afters on Instagram · {business.social.instagramHandle}</p>
+          </div>
+        </div>
+        <span class="btn-ghost relative group-hover:border-white/30">Follow along <Icon name="arrowUpRight" size={18} /></span>
+      </a>
+    )}
+  </div>
+</section>

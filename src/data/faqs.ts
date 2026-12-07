@@ -1,0 +1,50 @@
+import { business } from './business';
+import { conditionDisclaimer, packages } from './services';
+
+/** General FAQs (home + /faq). Rendered with FAQPage structured data. */
+export const faqs: { q: string; a: string }[] = [
+  {
+    q: 'How much does a detail cost?',
+    a: 'Pricing is upfront and based on vehicle size: Express Refresh starts at $110, Full Detail at $220, and Showroom Restoration at $320 for a sedan or coupe. Midsize SUVs/trucks and large SUVs/minivans are listed right on each package. No surprise fees.',
+  },
+  {
+    q: 'Which package should I choose?',
+    a: 'Express Refresh is a thorough reset for well-maintained vehicles. Full Detail is our most popular complete interior and exterior deep clean. Showroom Restoration is for heavily used vehicles or pre-sale prep with maximum protection.',
+  },
+  {
+    q: 'Do you come to me, or do I drop off?',
+    a: `Both options are available. Choose mobile service and we come to your home or work in ${business.counties.join(' and ')}, or choose drop-off when you book.`,
+  },
+  {
+    q: 'What areas do you serve?',
+    a: `${business.serviceAreas.slice(0, 8).join(', ')} and the surrounding Northern Utah area. Not sure if you are in range? Just ask when you book.`,
+  },
+  {
+    q: 'How do I book and is there a deposit?',
+    a: `Book online in about a minute: pick your vehicle size, package and any add-ons, then choose a preferred time. A deposit holds your spot (${packages.map((p) => `$${p.deposit} for ${p.name}`).join(', ')}) and is credited in full toward your final bill.`,
+  },
+  {
+    q: 'What if I need to reschedule or cancel?',
+    a: 'Reschedule 24 or more hours ahead and your deposit rolls over to the new date at no charge. Cancellations with less than 24 hours notice, or no-shows, forfeit the deposit. If we have to move your appointment for severe weather or safety, you get a free reschedule or a full deposit refund.',
+  },
+  {
+    q: 'What if my vehicle is really dirty?',
+    a: conditionDisclaimer,
+  },
+  {
+    q: 'Is it safe for my paint and interior?',
+    a: 'Yes. We use hand-wash methods, clean microfiber and products that are safe for all finishes, including ceramic-coated paint, leather, and matte or piano-black trim.',
+  },
+  {
+    q: 'What is your satisfaction guarantee?',
+    a: 'We walk around the vehicle with you when we are done. If anything is not right, tell us and we will make it right. That is our 100% Satisfaction Guarantee.',
+  },
+  {
+    q: 'What if the weather is bad?',
+    a: 'If rain, snow or freezing temperatures would affect a mobile appointment, we will reach out to reschedule at no charge.',
+  },
+  {
+    q: 'How should I prepare my vehicle?',
+    a: 'Please remove personal items and valuables, especially from seats, the console and the trunk. Leave child car seats in place if you want them cleaned, and mention it in your booking notes.',
+  },
+];

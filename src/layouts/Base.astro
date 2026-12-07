@@ -1,0 +1,150 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '@fontsource-variable/inter';
+import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import '../styles/global.css';
+
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileActionBar from '../components/MobileActionBar.astro';
+import { business } from '../data/business';
+import { localBusinessSchema, websiteSchema } from '../lib/schema';
+
+interface Props {
+  /** Page title. The brand is appended unless `rawTitle` is set. */
+  title: string;
+  rawTitle?: boolean;
+  description?: string;
+  image?: string;
+  /** Extra JSON-LD objects for this page. */
+  schema?: object[];
+  noindex?: boolean;
+  /** Hide the phone action bar (e.g. on /book, which has its own sticky total). */
+  hideActionBar?: boolean;
+}
+
+const {
+  title,
+  rawTitle = false,
+  description = business.tagline,
+  image = '/og-image.png',
+  schema = [],
+  noindex = false,
+  hideActionBar = false,
+} = Astro.props;
+
+const fullTitle = rawTitle ? title : `${title} | ${business.name}`;
+const canonicalPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/').replace(/(.)\/$/, '$1');
+const canonical = new URL(canonicalPath, business.url).href;
+const ogImage = new URL(image, business.url).href;
+
+// Google connections — set these in Cloudflare Pages → Settings → Environment variables.
+const GA_ID = import.meta.env.PUBLIC_GA_ID; // e.g. G-XXXXXXXXXX
+const GSC_TOKEN = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION; // only if not using DNS verification
+
+const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+
+    <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#060709" />
+
+    <!-- Open Graph / social cards (Facebook, iMessage, Instagram link previews) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={business.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_US" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <!-- Local SEO hints -->
+    <meta name="geo.region" content={`US-${business.address.region}`} />
+    <meta name="geo.placename" content={business.address.city} />
+    <meta name="geo.position" content={`${business.geo.lat};${business.geo.lng}`} />
+
+    {GSC_TOKEN && <meta name="google-site-verification" content={GSC_TOKEN} />}
+
+    {jsonLd.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+
+    {GA_ID && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
+        <script is:inline define:vars={{ GA_ID }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', GA_ID);
+        </script>
+      </>
+    )}
+  </head>
+  <body class="grain min-h-dvh overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    {!hideActionBar && <MobileActionBar />}
+
+    <script>
+      import { captureAttribution } from '../lib/attribution';
+      import { track } from '../lib/analytics';
+
+      // Remember where this visitor came from (Google Business Profile, Instagram,
+      // search…) so each booking records its lead source.
+      captureAttribution();
+
+      // Conversion events for GA4: calls, texts, CTA clicks.
+      document.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>('a, button');
+        if (!el) return;
+        const href = el.getAttribute('href') ?? '';
+        if (href.startsWith('tel:')) track('click_to_call', { link_url: href });
+        else if (href.startsWith('sms:')) track('click_to_text', { link_url: href });
+        else if (href.startsWith('mailto:')) track('click_to_email');
+        if (el.dataset.track) track('cta_click', { cta: el.dataset.track });
+      });
+
+      // Scroll reveal
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-in');
+              io.unobserve(entry.target);
+            }
+          }
+        },
+        { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
+      );
+      document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+    </script>
+  </body>
+</html>

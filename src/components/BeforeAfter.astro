@@ -1,0 +1,28 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../lib/gallery';
+interface Props { before: Photo; after: Photo; class?: string }
+const { before, after, class: className = '' } = Astro.props;
+---
+
+<div class:list={['ba relative overflow-hidden rounded-3xl border border-white/10 bg-ink-900 select-none', className]} style="--pos:50%">
+  <Image src={after.src} alt={`After: ${after.alt}`} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" class="block aspect-[4/3] w-full object-cover" />
+  <div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
+    <Image src={before.src} alt={`Before: ${before.alt}`} widths={[480, 800, 1200]} sizes="(min-width: 1024px) 50vw, 100vw" class="block h-full w-full object-cover" />
+  </div>
+  <span class="pointer-events-none absolute left-4 top-4 rounded-full bg-black/60 px-3 py-1 text-xs font-bold tracking-widest text-white uppercase backdrop-blur">Before</span>
+  <span class="pointer-events-none absolute right-4 top-4 rounded-full bg-accent px-3 py-1 text-xs font-bold tracking-widest text-accent-ink uppercase">After</span>
+  <div class="pointer-events-none absolute inset-y-0 w-0.5 bg-white shadow-[0_0_20px_rgb(255_255_255/0.6)]" style="left: var(--pos)">
+    <span class="absolute left-1/2 top-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-white text-ink-950 shadow-xl">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m9 6-6 6 6 6M15 6l6 6-6 6" /></svg>
+    </span>
+  </div>
+  <input type="range" min="0" max="100" value="50" aria-label="Drag to compare before and after" class="absolute inset-0 size-full cursor-ew-resize opacity-0" />
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.ba').forEach((el) => {
+    const input = el.querySelector('input')!;
+    input.addEventListener('input', () => el.style.setProperty('--pos', `${input.value}%`));
+  });
+</script>
