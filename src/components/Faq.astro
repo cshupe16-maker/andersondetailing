@@ -1,6 +1,7 @@
 ---
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
+import { business, showPhone, showTexts } from '../data/business';
 interface Props {
   items: { q: string; a: string }[];
   title?: string;
@@ -13,7 +14,7 @@ const { items, title = 'Questions, answered', eyebrow = 'FAQ', headingAs = 'h2' 
 <section class="section">
   <div class="container-x grid gap-12 lg:grid-cols-12">
     <div class="lg:col-span-4">
-      <SectionHeading size="md" as={headingAs} eyebrow={eyebrow} title={title} subtitle="Still curious? Call or text anytime." />
+      <SectionHeading size="md" as={headingAs} eyebrow={eyebrow} title={title} subtitle={showPhone ? (showTexts ? 'Still curious? Call or text anytime.' : 'Still curious? Call anytime.') : `Still curious? Email ${business.email}`} />
     </div>
     <div class="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-8">
       {items.map((f) => (

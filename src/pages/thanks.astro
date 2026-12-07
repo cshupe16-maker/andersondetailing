@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
-import { business, telHref } from '../data/business';
+import { business, telHref, mailHref, showPhone, replyBy } from '../data/business';
 import { bookHref } from '../lib/booking';
 ---
 
@@ -11,7 +11,7 @@ import { bookHref } from '../lib/booking';
       <p class="eyebrow flex items-center gap-2"><Icon name="checkCircle" size={16} />Quote request received</p>
       <h1 class="display-xl mt-4 text-white">Got it, thanks</h1>
       <p class="mt-6 max-w-xl text-lg leading-[1.6] text-fog-300">
-        We’ll look over your request and text you a confirmed price, usually the same day.
+        We’ll look over your request and {replyBy} you a confirmed price, usually the same day.
       </p>
 
       <div class="card mt-10 p-6" data-summary hidden>
@@ -38,7 +38,9 @@ import { bookHref } from '../lib/booking';
         <a href="/" class="btn-ghost">Back to home</a>
       </div>
       <p class="mt-4 text-sm text-fog-400">Or wait for our text. Your confirmed price will include a link to book.</p>
-      <p class="mt-8 text-sm text-fog-300">Questions? <a href={telHref} class="text-white underline decoration-white/30 underline-offset-4 tabular-nums">{business.phone}</a></p>
+      <p class="mt-8 text-sm text-fog-300">Questions? {showPhone
+        ? <a href={telHref} class="text-white underline decoration-white/30 underline-offset-4 tabular-nums">{business.phone}</a>
+        : <a href={mailHref} class="text-white underline decoration-white/30 underline-offset-4">{business.email}</a>}</p>
     </div>
   </section>
 </Base>

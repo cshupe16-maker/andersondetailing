@@ -37,7 +37,13 @@ export const business = {
   // Business phone from the Square account. Must match Google Business Profile exactly.
   phone: '(801) 710-3876',
   phoneE164: '+18017103876',
-  /** Show "Text us" buttons. Turn off if the number can't receive texts. */
+  /**
+   * Show the phone number and Call buttons anywhere on the site. Off for now:
+   * customers reach Anderson by email only. Turn on to bring every Call (and
+   * Text, below) button back.
+   */
+  acceptsCalls: false,
+  /** Show "Text us" buttons when calls are on. Turn off if the number can't receive texts. */
   acceptsTexts: true,
 
   // TODO: confirm. Set up free forwarding with Cloudflare Email Routing → owner's Gmail.
@@ -50,7 +56,7 @@ export const business = {
    */
   serviceModes: { mobile: true, dropOff: true },
   /** Shown to drop-off customers after they book. TODO: real drop-off location. */
-  dropOffNote: 'We’ll text you the drop-off location when we confirm your appointment.',
+  dropOffNote: 'We’ll send you the drop-off location when we confirm your appointment.',
 
   address: {
     /**
@@ -192,3 +198,9 @@ export function hoursSummary(): string[] {
 
 export const telHref = `tel:${business.phoneE164}`;
 export const smsHref = `sms:${business.phoneE164}`;
+export const mailHref = `mailto:${business.email}`;
+/** Whether the site shows the phone number and Call / Text buttons. */
+export const showPhone = business.acceptsCalls;
+export const showTexts = business.acceptsCalls && business.acceptsTexts;
+/** How the site says it replies to quotes and questions: "text" or "email". */
+export const replyBy = showTexts ? 'text' : 'email';

@@ -2,7 +2,7 @@
 import { bookHref } from '../lib/booking';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { business, telHref } from '../data/business';
+import { business, telHref, mailHref, showPhone } from '../data/business';
 
 const nav = [
   { href: '/services', label: 'Services' },
@@ -39,10 +39,17 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
     </nav>
 
     <div class="flex items-center gap-2">
-      <a href={telHref} class="hidden items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-fog-300 transition-colors hover:text-white md:inline-flex">
-        <Icon name="phone" size={16} />
-        <span class="tabular-nums">{business.phone}</span>
-      </a>
+      {showPhone ? (
+        <a href={telHref} class="hidden items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-fog-300 transition-colors hover:text-white md:inline-flex">
+          <Icon name="phone" size={16} />
+          <span class="tabular-nums">{business.phone}</span>
+        </a>
+      ) : (
+        <a href={mailHref} class="hidden items-center gap-2 rounded-lg px-3 py-2 text-[15px] text-fog-300 transition-colors hover:text-white md:inline-flex">
+          <Icon name="mail" size={16} />
+          Email us
+        </a>
+      )}
       <a href={bookHref()} class="btn-primary btn-sm hidden sm:inline-flex" data-track="cta_book_header">
         Book your detail
       </a>
@@ -73,7 +80,9 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
       </ul>
       <a href="/quote" class="mt-4 flex items-center gap-3 rounded-[10px] border border-white/[0.08] px-4 py-3 text-fog-300"><Icon name="camera" size={18} />Not sure? Get a photo quote</a>
       <div class="mt-4 grid grid-cols-2 gap-3">
-        <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Call</a>
+        {showPhone
+          ? <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Call</a>
+          : <a href={mailHref} class="btn-ghost"><Icon name="mail" size={18} />Email</a>}
         <a href={bookHref()} class="btn-primary">Book</a>
       </div>
     </nav>

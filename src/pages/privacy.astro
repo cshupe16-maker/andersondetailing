@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { business } from '../data/business';
+import { business, showPhone } from '../data/business';
 const updated = 'December 7, 2026';
 ---
 
@@ -40,7 +40,7 @@ const updated = 'December 7, 2026';
         <p>We keep booking records as long as needed to provide service, meet tax and legal obligations, and resolve disputes. We use reasonable safeguards to protect your information, but no method of transmission or storage is 100% secure.</p>
 
         <h2>Your choices</h2>
-        <p>You may ask us to access, correct or delete your personal information, or to stop sending you messages, by contacting us at <a href={`mailto:${business.email}`}>{business.email}</a> or {business.phone}.</p>
+        <p>You may ask us to access, correct or delete your personal information, or to stop sending you messages, by contacting us at <a href={`mailto:${business.email}`}>{business.email}</a>{showPhone && <> or {business.phone}</>}.</p>
 
         <h2>Children</h2>
         <p>Our services are not directed to children under 13, and we do not knowingly collect their information.</p>
@@ -49,7 +49,7 @@ const updated = 'December 7, 2026';
         <p>We may update this policy from time to time. The “last updated” date above shows when it last changed.</p>
 
         <h2>Contact</h2>
-        <p>{business.name} · {business.address.city}, {business.address.region} · {business.phone} · <a href={`mailto:${business.email}`}>{business.email}</a></p>
+        <p>{business.name} · {business.address.city}, {business.address.region} · {showPhone && <>{business.phone} · </>}<a href={`mailto:${business.email}`}>{business.email}</a></p>
       </div>
     </div>
   </section>

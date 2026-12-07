@@ -1,4 +1,4 @@
-import { business } from './business';
+import { business, replyBy } from './business';
 import { conditionDisclaimer, packages } from './services';
 
 /** General FAQs (home + /faq). Rendered with FAQPage structured data. */
@@ -25,7 +25,7 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Can I get a quote from photos first?',
-    a: 'Yes. Use the free photo quote on our website: send a few pictures of your vehicle, tell us what you want done, and we will text you a confirmed price, usually the same day. It is the best option for heavy pet hair, stains or anything you are unsure about.',
+    a: `Yes. Use the free photo quote on our website: send a few pictures of your vehicle, tell us what you want done, and we will ${replyBy} you a confirmed price, usually the same day. It is the best option for heavy pet hair, stains or anything you are unsure about.`,
   },
   {
     q: 'What if I need to reschedule or cancel?',

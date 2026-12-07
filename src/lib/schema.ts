@@ -2,7 +2,7 @@
  * Structured data (JSON-LD) Google reads to understand the business.
  * Validate with https://search.google.com/test/rich-results after deploying.
  */
-import { business } from '../data/business';
+import { business, showPhone } from '../data/business';
 import { packages, type Package } from '../data/services';
 
 const BIZ_ID = `${business.url}/#business`;
@@ -35,7 +35,7 @@ export function localBusinessSchema() {
     logo: `${business.url}/logo.png`,
     image: [`${business.url}/og-image.png`],
     description: business.tagline,
-    telephone: business.phoneE164,
+    ...(showPhone ? { telephone: business.phoneE164 } : {}),
     email: business.email,
     priceRange: business.priceRange,
     address: {
