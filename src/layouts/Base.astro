@@ -1,8 +1,8 @@
 ---
 import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/inter';
+import '@fontsource/ibm-plex-mono/latin-400.css';
+import '@fontsource/ibm-plex-mono/latin-500.css';
 import archivoLatin from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
-import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 
 import Header from '../components/Header.astro';
@@ -64,13 +64,12 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
     {robots && <meta name="robots" content={robots} />}
 
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
 
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#060709" />
+    <meta name="theme-color" content="#0b0d14" />
 
     <!-- Open Graph / social cards (Facebook, iMessage, Instagram link previews) -->
     <meta property="og:type" content="website" />
@@ -109,8 +108,8 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
       </>
     )}
   </head>
-  <body class="grain min-h-dvh overflow-x-clip">
-    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-black">Skip to content</a>
+  <body class="min-h-dvh overflow-x-clip">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2 focus:text-ink-950">Skip to content</a>
     <Header />
     <main id="main">
       <slot />

@@ -7,7 +7,7 @@ interface Props {
   eyebrow?: string;
   headingAs?: 'h1' | 'h2';
 }
-const { items, title = 'Questions, answered.', eyebrow = 'FAQ', headingAs = 'h2' } = Astro.props;
+const { items, title = 'Questions, answered', eyebrow = 'FAQ', headingAs = 'h2' } = Astro.props;
 ---
 
 <section class="section">
@@ -17,12 +17,10 @@ const { items, title = 'Questions, answered.', eyebrow = 'FAQ', headingAs = 'h2'
     </div>
     <div class="divide-y divide-white/[0.08] border-y border-white/[0.08] lg:col-span-8">
       {items.map((f) => (
-        <details class="faq group py-1" data-reveal>
-          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-semibold text-white [&::-webkit-details-marker]:hidden">
+        <details class="group" data-reveal>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-left text-lg font-medium text-white [&::-webkit-details-marker]:hidden">
             {f.q}
-            <span class="grid size-9 shrink-0 place-items-center rounded-full border border-white/10 text-accent transition-transform duration-300 group-open:rotate-45">
-              <Icon name="plus" size={18} />
-            </span>
+            <Icon name="plus" size={18} class="shrink-0 text-fog-400 transition-transform duration-200 ease-[var(--ease-out)] group-open:rotate-45" />
           </summary>
           <p class="max-w-2xl pb-6 leading-relaxed text-fog-300">{f.a}</p>
         </details>

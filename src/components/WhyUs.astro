@@ -10,23 +10,22 @@ const points = [
 ] as const;
 ---
 
-<section class="section overflow-hidden">
-  <div class="pointer-events-none absolute right-[-20%] top-1/2 size-[640px] -translate-y-1/2 rounded-full bg-accent/[0.07] blur-[120px]"></div>
-  <div class="container-x grid gap-14 lg:grid-cols-12 lg:items-center">
-    <div class="lg:col-span-5">
+<section class="section">
+  <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-start">
+    <div class="lg:col-span-5 lg:sticky lg:top-28">
       <SectionHeading
         size="md"
         eyebrow="Why Anderson"
-        title="Zero shortcuts.<br/><span class='accent-text'>New-car feel.</span>"
+        title="Zero shortcuts.<br/><span class='text-fog-300'>New-car feel</span>"
         subtitle="A clean car should not be a gamble. You get the same careful process, every vehicle, every time."
       />
     </div>
     <div class="grid gap-4 sm:grid-cols-2 lg:col-span-7">
       {points.map((p, i) => (
-        <div class="card p-7" data-reveal style={`--reveal-delay:${i * 80}ms`}>
-          <span class="grid size-11 place-items-center rounded-xl bg-accent/10 text-accent"><Icon name={p.icon} size={21} /></span>
-          <h3 class="mt-5 text-lg font-bold text-white">{p.title}</h3>
-          <p class="mt-2 text-sm leading-relaxed text-fog-400">{p.body}</p>
+        <div class="card p-6" data-reveal style={`--reveal-delay:${i * 50}ms`}>
+          <Icon name={p.icon} size={18} class="text-fog-400" />
+          <h3 class="mt-4 text-lg font-medium text-white">{p.title}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-fog-300">{p.body}</p>
         </div>
       ))}
     </div>

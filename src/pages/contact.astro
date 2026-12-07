@@ -19,34 +19,34 @@ const cards: Card[] = [
   description={`Call, text or email ${business.name} in Ogden, Utah. Or book your detail online in about a minute.`}
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
-  <PageHero eyebrow="Contact" title="Let’s talk<br/>about your ride." subtitle="The fastest way to get on the schedule is to book online. Prefer a human? Reach out any way you like.">
-    <div class="mt-10 flex flex-col gap-3 sm:flex-row"><a href={bookHref()} class="btn-primary !px-8 !py-4" data-track="cta_book_contact"><Icon name="calendar" size={19} />Book Your Detail</a><a href="/quote" class="btn-ghost !px-8 !py-4"><Icon name="camera" size={18} />Get a photo quote</a></div>
+  <PageHero eyebrow="Contact" title="Let’s talk<br/>about your ride" subtitle="The fastest way to get on the schedule is to book online. Prefer a human? Reach out any way you like.">
+    <div class="mt-10 flex flex-col gap-3 sm:flex-row"><a href={bookHref()} class="btn-primary" data-track="cta_book_contact">Book your detail<Icon name="arrowUpRight" size={18} /></a><a href="/quote" class="btn-ghost"><Icon name="camera" size={18} />Get a photo quote</a></div>
   </PageHero>
   <section class="section !pt-8">
     <div class="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {cards.map((c) => (
-        <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="card group p-7 transition hover:border-white/20" data-reveal>
-          <Icon name={c.icon} size={24} class="text-accent" />
+        <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener" class="card p-6 transition-colors hover:bg-ink-850" data-reveal>
+          <Icon name={c.icon} size={18} class="text-fog-400" />
           <p class="mt-6 text-sm text-fog-400">{c.label}</p>
-          <p class="mt-1 font-semibold break-all text-white">{c.value}</p>
+          <p class="mt-1 font-medium break-all text-white tabular-nums">{c.value}</p>
         </a>
       ))}
     </div>
     <div class="container-x mt-4">
-      <div class="card flex flex-col gap-6 p-7 sm:flex-row sm:items-center sm:justify-between" data-reveal>
+      <div class="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:justify-between" data-reveal>
         <div class="flex items-start gap-4">
-          <Icon name="clock" size={24} class="mt-0.5 text-accent" />
+          <Icon name="clock" size={18} class="mt-1 text-fog-400" />
           <div>
-            <p class="font-semibold text-white">Hours</p>
+            <p class="font-medium text-white">Hours</p>
             {hoursSummary().map((h) => <p class="text-fog-300">{h}</p>)}
             <p class="text-sm text-fog-400">{business.hoursNote}</p>
           </div>
         </div>
         <div class="flex items-start gap-4">
-          <Icon name="map" size={24} class="mt-0.5 text-accent" />
+          <Icon name="map" size={18} class="mt-1 text-fog-400" />
           <div>
-            <p class="font-semibold text-white">{business.address.city}, {business.address.region}</p>
-            <p class="text-fog-300">Serving {business.counties.join(' & ')}</p>
+            <p class="font-medium text-white">{business.address.city}, {business.address.region}</p>
+            <p class="text-fog-300">Serving {business.counties.join(' and ')}</p>
           </div>
         </div>
       </div>

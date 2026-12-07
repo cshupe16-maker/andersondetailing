@@ -17,20 +17,20 @@ const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${business.a
         title={`Proudly serving<br/>${business.address.city} &amp; beyond`}
         subtitle={`Based in ${business.address.city}, serving ${business.counties.join(' and ')}. ${business.serviceModes.mobile ? 'Mobile service brings the detail to your driveway.' : ''}`}
       />
-      <ul class="mt-8 flex flex-wrap gap-2" data-reveal>
+      <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2 text-[15px] sm:grid-cols-3" data-reveal>
         {business.serviceAreas.map((c, i) => (
-          <li class:list={['rounded-full border px-4 py-2 text-sm', i === 0 ? 'border-accent/50 bg-accent/10 font-semibold text-accent' : 'border-white/10 text-fog-200']}>
+          <li class:list={[i === 0 ? 'text-white' : 'text-fog-300']}>
             {c}
           </li>
         ))}
       </ul>
       <p class="mt-6 flex items-center gap-2 text-sm text-fog-400" data-reveal>
-        <Icon name="map" size={16} class="text-accent" /> Not on the list? Ask. We can usually make it work.
+        <Icon name="map" size={16} /> Not on the list? Ask. We can usually make it work.
       </p>
     </div>
     {showMap && (
       <div class="lg:col-span-6" data-reveal>
-        <div class="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-ink-900">
+        <div class="relative aspect-[4/3] overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-900">
           <iframe
             title={`Map of the ${business.address.city}, Utah service area`}
             src={mapSrc}

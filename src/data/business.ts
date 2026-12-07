@@ -24,15 +24,15 @@ export const business = {
   tagline: 'Ogden’s trusted auto detailing, done right every time. Transparent pricing, zero shortcuts.',
 
   hero: {
-    headline: 'Ogden’s Trusted Auto Detailing',
-    headlineAccent: 'Done Right, Every Time.',
+    headline: 'Ogden’s trusted auto detailing',
+    headlineAccent: 'Done right, every time',
     subheadline:
       'From Utah winter road salt to everyday family messes, we bring back that new-car feel with transparent pricing and zero shortcuts.',
-    cta: 'Book Your Detail',
+    cta: 'Book your detail',
   },
 
   /** Trust bar under the hero. */
-  trustPoints: ['100% Satisfaction Guarantee', 'Safe for All Finishes', 'Easy Online Booking'],
+  trustPoints: ['100% satisfaction guarantee', 'Safe for all finishes', 'Easy online booking'],
 
   // Business phone from the Square account. Must match Google Business Profile exactly.
   phone: '(801) 710-3876',

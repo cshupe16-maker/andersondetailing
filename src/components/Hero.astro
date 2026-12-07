@@ -1,200 +1,87 @@
 ---
+/**
+ * Home hero: one scene from the world (a freshly detailed truck at first light
+ * below the Wasatch), headline on the calm sky to its left. On phones the photo
+ * follows the actions instead of sitting behind the text.
+ */
+import { Picture } from 'astro:assets';
 import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
-import { business, telHref } from '../data/business';
-import { packageBySlug } from '../data/services';
-import { mulberry32 } from '../lib/random';
-
-const featured = packageBySlug('full-detail')!;
-
-// Water beads on a freshly sealed "clear coat". Seeded = identical every build.
-const rand = mulberry32(7);
-const beads = Array.from({ length: 70 }, () => {
-  const r = rand();
-  const size = r < 0.55 ? 3 + rand() * 7 : r < 0.9 ? 9 + rand() * 12 : 20 + rand() * 18;
-  return {
-    left: 38 + rand() * 62,
-    top: 4 + rand() * 88,
-    size,
-    squash: 0.82 + rand() * 0.18,
-    delay: rand() * 6,
-  };
-});
+import { business } from '../data/business';
+import heroImage from '../assets/hero/wasatch-dawn-truck.png';
 ---
 
-<section class="hero relative isolate flex min-h-[100svh] items-center overflow-hidden pb-24 pt-28 sm:pt-32">
-  <!-- Clear-coat backdrop: pure CSS, zero image weight -->
-  <div class="absolute inset-0 -z-10" aria-hidden="true">
-    <div class="hero-base absolute inset-0"></div>
-    <div class="hero-panel absolute inset-0">
-      <div class="softbox softbox-1"></div>
-      <div class="softbox softbox-2"></div>
-      <div class="softbox softbox-3"></div>
-      <div class="sweep"></div>
-    </div>
-    <div class="beads absolute inset-0">
-      {beads.map((b) => (
-        <span
-          class="bead"
-          style={`left:${b.left.toFixed(2)}%;top:${b.top.toFixed(2)}%;width:${b.size.toFixed(1)}px;height:${(b.size * b.squash).toFixed(1)}px;--d:${b.delay.toFixed(2)}s`}
-        ></span>
-      ))}
-    </div>
-    <div class="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-ink-950"></div>
-  </div>
-
-  <div class="container-x grid items-center gap-14 lg:grid-cols-12">
-    <div class="lg:col-span-7 xl:col-span-8">
-      <p class="eyebrow flex items-center gap-3" data-reveal>
-        <span class="relative flex size-2"><span class="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60"></span><span class="relative inline-flex size-2 rounded-full bg-accent"></span></span>
-        Now booking · {business.address.city}, Utah
-      </p>
-      <h1 class="mt-6" data-reveal style="--reveal-delay:80ms">
-        <span class="display-xl chrome-text block text-[clamp(2.5rem,5.6vw,5.3rem)]">{business.hero.headline}</span>
-        <span class="display-lg accent-text mt-3 block text-[clamp(1.4rem,3vw,2.5rem)]">{business.hero.headlineAccent}</span>
+<section class="hero relative isolate flex flex-col lg:min-h-[100svh]">
+  <div class="container-x flex flex-1 flex-col justify-center pt-32 pb-12 lg:pt-36 lg:pb-24">
+    <div class="max-w-[30rem] xl:max-w-[34rem]" data-reveal>
+      <h1 class="hero-title">
+        <span class="block text-white">{business.hero.headline}</span>
+        <span class="block text-fog-300">{business.hero.headlineAccent}</span>
       </h1>
-      <p class="mt-6 max-w-xl text-lg leading-relaxed text-fog-300 sm:text-xl" data-reveal style="--reveal-delay:160ms">
+      <p class="mt-6 max-w-[28rem] text-lg leading-[1.6] text-fog-300">
         {business.hero.subheadline}
       </p>
-      <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal style="--reveal-delay:240ms">
-        <a href={bookHref()} class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_hero">
-          <Icon name="calendar" size={19} />
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+        <a href={bookHref()} class="btn-primary" data-track="cta_book_hero">
           {business.hero.cta}
+          <Icon name="arrowUpRight" size={18} />
         </a>
-        <a href="#pricing" class="btn-ghost !px-7 !py-4 text-base">
-          See pricing
-          <Icon name="arrow" size={18} />
-        </a>
+        <a href="#pricing" class="btn-ghost">See pricing</a>
       </div>
-      <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fog-400" data-reveal style="--reveal-delay:300ms">
-        <a href="/quote" class="inline-flex items-center gap-2 transition hover:text-white" data-track="cta_quote_hero">
-          <Icon name="camera" size={15} /> Not sure? <span class="font-semibold text-fog-200 underline underline-offset-4">Get a photo quote</span>
-        </a>
-        <a href={telHref} class="inline-flex items-center gap-2 transition hover:text-white">
-          <Icon name="phone" size={15} /> Call or text <span class="font-semibold text-fog-200">{business.phone}</span>
-        </a>
+      <p class="mt-6 text-sm text-fog-300">
+        Not sure what you need?{' '}
+        <a href="/quote" class="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white" data-track="cta_quote_hero">Send photos for a quote</a>
       </p>
-    </div>
-
-    <!-- Featured package card -->
-    <div class="hidden lg:col-span-5 lg:block xl:col-span-4" data-reveal style="--reveal-delay:350ms">
-      <div class="float-card relative bg-ink-900/85 backdrop-blur-xl overflow-hidden rounded-[28px] border border-white/12 p-7 shadow-2xl shadow-black/50">
-        <div class="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-accent/20 blur-3xl"></div>
-        <div class="flex items-center justify-between">
-          <span class="rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-[0.7rem] font-bold tracking-[0.18em] text-accent uppercase">{featured.badge}</span>
-          <span class="flex items-center gap-1.5 text-xs text-fog-400"><Icon name="clock" size={14} />{featured.time}</span>
-        </div>
-        <h2 class="mt-5 font-display text-3xl font-extrabold text-white uppercase" style="font-stretch:120%">{featured.name}</h2>
-        <p class="mt-2 text-sm leading-relaxed text-fog-300">{featured.tagline}</p>
-        <p class="mt-6 flex items-end gap-2">
-          <span class="text-sm text-fog-400">from</span>
-          <span class="font-display text-6xl leading-none font-black text-white" style="font-stretch:110%">${featured.prices.sedan}</span>
-        </p>
-        <ul class="mt-6 space-y-2.5 text-sm text-fog-200">
-          {featured.included.slice(0, 3).map((item) => (
-            <li class="flex gap-2.5"><Icon name="check" size={17} class="mt-0.5 shrink-0 text-accent" />{item}</li>
-          ))}
-        </ul>
-        <a href={bookHref(featured.slug)} class="btn-primary mt-7 w-full" data-track="cta_book_herocard">
-          {featured.cta}
-        </a>
-      </div>
     </div>
   </div>
 
-  <!-- Trust bar -->
-  <div class="absolute inset-x-0 bottom-0 border-t border-white/[0.07] bg-ink-950/60 backdrop-blur-md">
-    <ul class="container-x flex flex-wrap items-center justify-center gap-x-10 gap-y-2 py-4 text-sm font-semibold text-fog-200 sm:justify-between">
+  <div class="hero-photo relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto" aria-hidden="true">
+    <Picture
+      src={heroImage}
+      alt=""
+      formats={['avif', 'webp']}
+      widths={[640, 960, 1344]}
+      sizes="100vw"
+      loading="eager"
+      fetchpriority="high"
+      quality={80}
+      class="size-full object-cover object-[78%_50%] lg:object-[20%_50%]"
+    />
+    <div class="hero-shade absolute inset-0"></div>
+  </div>
+
+  <div class="relative border-t border-white/[0.08] lg:border-white/[0.06]">
+    <ul class="container-x flex flex-wrap items-center gap-x-8 gap-y-2 py-5 text-sm text-fog-300 lg:justify-between">
       {business.trustPoints.map((t) => (
-        <li class="flex items-center gap-2"><Icon name="checkCircle" size={18} class="text-accent" />{t}</li>
+        <li class="flex items-center gap-2"><Icon name="check" size={16} class="text-fog-400" />{t}</li>
       ))}
     </ul>
   </div>
 </section>
 
 <style>
-  .hero-base {
-    background:
-      radial-gradient(ellipse 60% 50% at 78% 18%, rgb(34 84 128 / 0.55), transparent 70%),
-      radial-gradient(ellipse 50% 60% at 10% 90%, rgb(16 40 64 / 0.6), transparent 70%),
-      linear-gradient(180deg, #070a0e 0%, #060709 100%);
+  .hero-title {
+    font-size: clamp(2.5rem, 3.2vw + 0.75rem, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    font-stretch: 112%;
   }
-  /* Curved body-panel reflections, like studio softboxes on fresh clear coat */
-  .hero-panel {
-    mask-image: linear-gradient(100deg, transparent 18%, #000 55%);
-    -webkit-mask-image: linear-gradient(100deg, transparent 18%, #000 55%);
+  /* Phones and tablets: the photo sits below the actions, faded into the page. */
+  .hero-shade {
+    background: linear-gradient(
+      180deg,
+      var(--color-ink-950) 0%,
+      rgb(11 13 20 / 0) 22%,
+      rgb(11 13 20 / 0) 78%,
+      var(--color-ink-950) 100%
+    );
   }
-  .softbox {
-    position: absolute;
-    left: -10%;
-    right: -10%;
-    border-radius: 50%;
-    filter: blur(14px);
-    transform-origin: center;
-  }
-  .softbox-1 {
-    top: 14%;
-    height: 34px;
-    transform: rotate(-9deg);
-    background: linear-gradient(90deg, transparent 30%, rgb(220 240 255 / 0.35) 60%, rgb(255 255 255 / 0.55) 75%, transparent 95%);
-  }
-  .softbox-2 {
-    top: 27%;
-    height: 12px;
-    transform: rotate(-9deg);
-    filter: blur(6px);
-    background: linear-gradient(90deg, transparent 40%, rgb(255 255 255 / 0.4) 70%, transparent 92%);
-  }
-  .softbox-3 {
-    top: 64%;
-    height: 120px;
-    transform: rotate(-6deg);
-    filter: blur(40px);
-    background: linear-gradient(90deg, transparent 35%, rgb(62 198 255 / 0.22) 70%, transparent 100%);
-  }
-  .sweep {
-    position: absolute;
-    inset: -30% -10%;
-    background: linear-gradient(105deg, transparent 42%, rgb(255 255 255 / 0.07) 48%, rgb(255 255 255 / 0.16) 50%, rgb(255 255 255 / 0.07) 52%, transparent 58%);
-    animation: hero-sweep 9s cubic-bezier(0.65, 0, 0.35, 1) infinite;
-  }
-  .beads {
-    mask-image: linear-gradient(100deg, transparent 30%, #000 62%);
-    -webkit-mask-image: linear-gradient(100deg, transparent 30%, #000 62%);
-  }
-  @media (max-width: 1023px) {
-    /* Phones/tablets: keep beads in the top-right corner, clear of the text. */
-    .beads {
-      mask-image: radial-gradient(ellipse 55% 32% at 100% 4%, #000 30%, transparent 100%);
-      -webkit-mask-image: radial-gradient(ellipse 55% 32% at 100% 4%, #000 30%, transparent 100%);
+  @media (min-width: 1024px) {
+    /* Desktop: darken the calm left side for the text, fade the bottom into the page. */
+    .hero-shade {
+      background:
+        linear-gradient(90deg, rgb(11 13 20 / 0.82) 0%, rgb(11 13 20 / 0.5) 30%, rgb(11 13 20 / 0) 52%),
+        linear-gradient(180deg, rgb(11 13 20 / 0.75) 0%, rgb(11 13 20 / 0) 16%, rgb(11 13 20 / 0) 72%, var(--color-ink-950) 100%);
     }
-  }
-  .bead {
-    position: absolute;
-    border-radius: 50%;
-    background:
-      radial-gradient(circle at 34% 30%, rgb(255 255 255 / 0.95) 0 9%, rgb(255 255 255 / 0.18) 17%, transparent 30%),
-      radial-gradient(circle at 60% 72%, rgb(170 220 255 / 0.28) 0 18%, transparent 46%),
-      radial-gradient(circle at 50% 50%, rgb(10 16 24 / 0.1) 50%, rgb(0 0 0 / 0.45) 72%, rgb(255 255 255 / 0.14) 90%, transparent 100%);
-    box-shadow:
-      1px 3px 4px rgb(0 0 0 / 0.55),
-      inset -1px -2px 2px rgb(255 255 255 / 0.12);
-    animation: bead-glint 6s ease-in-out infinite;
-    animation-delay: var(--d);
-  }
-  .float-card {
-    animation: float 7s ease-in-out infinite;
-  }
-  @keyframes hero-sweep {
-    0% { transform: translateX(-60%); }
-    55%, 100% { transform: translateX(60%); }
-  }
-  @keyframes bead-glint {
-    0%, 100% { filter: brightness(1); }
-    50% { filter: brightness(1.35); }
-  }
-  @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-10px); }
   }
 </style>
