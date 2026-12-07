@@ -131,11 +131,10 @@ export const business = {
    */
   square: {
     /**
-     * TODO: Booking site link (Online booking → Booking site → Copy link),
-     * e.g. https://book.squareup.com/appointments/…/services
-     * Once set, every "Book" button on the site goes here.
+     * Square booking site for the South Ogden location (from Square's location
+     * booking profile). Every "Book" button on the site goes here.
      */
-    bookingUrl: '',
+    bookingUrl: 'https://square.site/book/L584JGBZ28H97/anderson-auto-detailing-south-ogden-ut',
     /**
      * Optional: Square's booking-widget <script> src, if you want booking
      * embedded right on andersondetail.com/book instead of linking out.
