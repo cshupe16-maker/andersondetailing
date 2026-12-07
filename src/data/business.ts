@@ -34,10 +34,9 @@ export const business = {
   /** Trust bar under the hero. */
   trustPoints: ['100% Satisfaction Guarantee', 'Safe for All Finishes', 'Easy Online Booking'],
 
-  // TODO: real business phone (the one that will be on Google Business Profile).
-  // 555-0100 is a reserved fictional number so nothing rings by accident.
-  phone: '(801) 555-0100',
-  phoneE164: '+18015550100',
+  // Business phone from the Square account. Must match Google Business Profile exactly.
+  phone: '(801) 710-3876',
+  phoneE164: '+18017103876',
   /** Show "Text us" buttons. Turn off if the number can't receive texts. */
   acceptsTexts: true,
 
