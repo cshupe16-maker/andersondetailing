@@ -1,14 +1,24 @@
 ---
-/** Compact hero for inner pages. */
-interface Props { eyebrow: string; title: string; subtitle?: string }
-const { eyebrow, title, subtitle } = Astro.props;
+/** Compact hero for inner pages. With a photo, the title sits beside it on wide screens. */
+import PhotoCard from './PhotoCard.astro';
+import type { Photo } from '../lib/gallery';
+
+interface Props { eyebrow: string; title: string; subtitle?: string; photo?: Photo }
+const { eyebrow, title, subtitle, photo } = Astro.props;
 ---
 
 <section class="pb-10 pt-32 sm:pt-40">
-  <div class="container-x">
-    <p class="eyebrow" data-reveal>{eyebrow}</p>
-    <h1 class="display-xl mt-4 max-w-4xl text-white" data-reveal set:html={title} />
-    {subtitle && <p class="mt-6 max-w-2xl text-lg leading-[1.6] text-fog-300" data-reveal>{subtitle}</p>}
-    <slot />
+  <div class:list={['container-x', photo && 'grid items-center gap-10 lg:grid-cols-2 lg:gap-16']}>
+    <div>
+      <p class="eyebrow" data-reveal>{eyebrow}</p>
+      <h1 class="display-xl mt-4 max-w-4xl text-white" data-reveal set:html={title} />
+      {subtitle && <p class="mt-6 max-w-2xl text-lg leading-[1.6] text-fog-300" data-reveal>{subtitle}</p>}
+      <slot />
+    </div>
+    {photo && (
+      <div data-reveal>
+        <PhotoCard photo={photo} sizes="(min-width: 1024px) 50vw, 100vw" />
+      </div>
+    )}
   </div>
 </section>

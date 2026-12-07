@@ -6,7 +6,7 @@ import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
 import PhotoCard from '../../components/PhotoCard.astro';
-import { photosIn, type Category } from '../../lib/gallery';
+import { photosIn, packageFocus } from '../../lib/gallery';
 import { packages, vehicleSizes, addOns, conditionDisclaimer, type Package } from '../../data/services';
 import { business } from '../../data/business';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
@@ -21,12 +21,7 @@ const relevantAddOns = addOns.filter((a) => !a.includedIn.includes(pkg.slug));
 const included = addOns.filter((a) => a.includedIn.includes(pkg.slug));
 
 // Recent work that matches what this package focuses on.
-const focus: Record<string, Category[]> = {
-  'express-refresh': ['exterior'],
-  'full-detail': ['interior', 'exterior'],
-  'showroom-restoration': ['details', 'exterior'],
-};
-const work = photosIn(...(focus[pkg.slug] ?? ['exterior'])).slice(0, 3);
+const work = photosIn(...(packageFocus[pkg.slug] ?? ['exterior'])).slice(0, 3);
 ---
 
 <Base

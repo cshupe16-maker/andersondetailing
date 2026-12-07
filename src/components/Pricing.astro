@@ -1,11 +1,14 @@
 ---
 /**
- * The three packages as work orders. A vehicle-size switch
- * updates the price and highlights the matching line. Without JS, cards show
+ * The three packages as work orders, each led by a photo of the work it is
+ * known for (picked in data/gallery.ts). A vehicle-size switch updates every
+ * price on the page and highlights the matching line. Without JS, cards show
  * sedan pricing and every size line.
  */
+import { Image } from 'astro:assets';
 import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
+import { packagePhoto } from '../lib/gallery';
 import { packages, vehicleSizes, conditionDisclaimer } from '../data/services';
 
 ---
@@ -30,12 +33,24 @@ import { packages, vehicleSizes, conditionDisclaimer } from '../data/services';
     <div class="mt-8 grid gap-4 lg:grid-cols-3">
       {packages.map((p, i) => {
         const featured = Boolean(p.badge);
+        const photo = packagePhoto(p.slug);
         return (
           <article
             class:list={['card flex flex-col p-6 sm:p-8', featured && '!border-white/[0.14] !bg-ink-850']}
             data-reveal
             style={`--reveal-delay:${i * 50}ms`}
           >
+            {photo && (
+              <div class="relative -mx-6 -mt-6 mb-6 aspect-[2/1] overflow-hidden rounded-t-[15px] border-b border-white/[0.08] sm:-mx-8 sm:-mt-8 sm:mb-8">
+                <Image
+                  src={photo.src}
+                  alt={photo.alt}
+                  widths={[400, 700].filter((w) => w < photo.src.width).concat(photo.src.width)}
+                  sizes="(min-width: 1024px) 33vw, 100vw"
+                  class="absolute inset-0 size-full object-cover"
+                />
+              </div>
+            )}
             <div class="flex items-baseline justify-between gap-4">
               <h3 class="font-display text-2xl text-white" style="font-stretch:108%">{p.name}</h3>
               {p.badge && <span class="shrink-0 text-sm text-accent">{p.badge}</span>}
@@ -124,6 +139,9 @@ import { packages, vehicleSizes, conditionDisclaimer } from '../data/services';
     document.querySelectorAll<HTMLElement>('[data-price]').forEach((el) => {
       const prices = JSON.parse(el.dataset.price!);
       el.textContent = `$${prices[size]}`;
+    });
+    document.querySelectorAll<HTMLElement>('[data-size-name]').forEach((el) => {
+      el.textContent = JSON.parse(el.dataset.sizeName!)[size];
     });
     document.querySelectorAll<HTMLElement>('[data-size-row]').forEach((el) => {
       if (el.dataset.sizeRow === size) el.dataset.active = 'true';

@@ -13,7 +13,7 @@
  *  - Prefix with a number to control order: 01-..., 02-...
  */
 import type { ImageMetadata } from 'astro';
-import { captions } from '../data/gallery';
+import { captions, featured } from '../data/gallery';
 
 const files = import.meta.glob<{ default: ImageMetadata }>(
   '/src/assets/gallery/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}',
@@ -84,3 +84,19 @@ export const hasWork = photos.length > 0 || pairs.length > 0;
 
 /** Photos in one or more categories: all of the first category, then the next, each in gallery order. */
 export const photosIn = (...cats: Category[]) => cats.flatMap((c) => photos.filter((p) => p.category === c));
+
+/** What each package page and card leans on: interiors for Full Detail, engine bays and wheels for Showroom. */
+export const packageFocus: Record<string, Category[]> = {
+  'express-refresh': ['exterior'],
+  'full-detail': ['interior', 'exterior'],
+  'showroom-restoration': ['details', 'exterior'],
+};
+
+const byStem = (s?: string) => (s ? photos.find((p) => stem(p.key) === s) : undefined);
+
+/** The photo picked for a package in data/gallery.ts, else the first photo in its focus categories. */
+export const packagePhoto = (slug: string) =>
+  byStem(featured.packages[slug]) ?? photosIn(...(packageFocus[slug] ?? ['exterior']))[0];
+
+/** The photo beside the Services page title. */
+export const servicesHeroPhoto = () => byStem(featured.servicesHero) ?? photosIn('exterior')[0];

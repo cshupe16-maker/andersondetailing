@@ -218,6 +218,60 @@ export const addOns: AddOn[] = [
 ];
 
 /**
+ * The side-by-side table on /services. Each cell is true (included), false
+ * (not offered), a short note, or an add-on id: that shows the add-on's price,
+ * or a check where the package already includes it.
+ */
+export type CompareCell = boolean | string | { addOn: string };
+export interface CompareRow {
+  label: string;
+  cells: Record<string, CompareCell>;
+}
+
+const each = (express: CompareCell, full: CompareCell, showroom: CompareCell): Record<string, CompareCell> => ({
+  'express-refresh': express,
+  'full-detail': full,
+  'showroom-restoration': showroom,
+});
+const addOnRow = (label: string, id: string): CompareRow => ({ label, cells: each({ addOn: id }, { addOn: id }, { addOn: id }) });
+
+export const compareGroups: { name: string; rows: CompareRow[] }[] = [
+  {
+    name: 'Exterior',
+    rows: [
+      { label: 'Hand wash, microfiber dry and bug rinse', cells: each(true, true, true) },
+      { label: 'Wheel faces, tire clean and shine', cells: each(true, true, true) },
+      { label: 'Streak-free glass', cells: each(true, true, true) },
+      { label: 'Deep wheel barrels and wheel wells', cells: each(false, true, true) },
+      { label: 'Wax or paint sealant', cells: each({ addOn: 'sealant-upgrade' }, '3–6 months', '6–12 months') },
+      { label: 'Clay bar decontamination', cells: each(false, false, true) },
+      { label: 'Faded trim restoration', cells: each(false, false, true) },
+    ],
+  },
+  {
+    name: 'Interior',
+    rows: [
+      { label: 'Full cabin vacuum and door jambs', cells: each(true, true, true) },
+      { label: 'Dash, console, cupholders and door panels', cells: each(true, true, true) },
+      { label: 'Compressed-air crevice blowout', cells: each(false, true, true) },
+      { label: 'Matte UV interior dressing', cells: each(false, true, true) },
+      { label: 'Leather cleaning and conditioning', cells: each(false, true, true) },
+      { label: 'Light spot stain removal', cells: each(false, true, true) },
+      addOnRow('Carpet and seat steam extraction', 'steam-extraction'),
+      { label: 'Headliner spot cleaning', cells: each(false, false, true) },
+    ],
+  },
+  {
+    name: 'Trunk and engine bay',
+    rows: [
+      { label: 'Trunk vacuum', cells: each(false, true, true) },
+      addOnRow('Trunk degrease and dress', 'trunk'),
+      addOnRow('Engine bay degrease and dress', 'engine-bay'),
+    ],
+  },
+];
+
+/**
  * Booking & Deposit Policy — shown on the booking form (required checkbox)
  * and in full on /terms#booking-policy.
  */
