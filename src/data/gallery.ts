@@ -37,3 +37,16 @@ export const captions: Record<string, Caption> = {
   'audi-a4-car-meet-ogden': { vehicle: 'Audi A4', work: 'At a car meet in Ogden' },
   'cargo-carpet-cleaning': { vehicle: 'Cargo carpet', work: 'Cleaning' },
 };
+
+/**
+ * Which photo shows where, by the same file-name key as above. A key that no
+ * longer matches a photo falls back to the first photo in the right category.
+ */
+export const featured = {
+  servicesHero: 'corolla-cross-exterior-detail',
+  packages: {
+    'express-refresh': 'kia-telluride-wheel-tire-shine',
+    'full-detail': 'kia-telluride-leather-interior-detail',
+    'showroom-restoration': 'engine-bay-cleaning',
+  } as Record<string, string>,
+};

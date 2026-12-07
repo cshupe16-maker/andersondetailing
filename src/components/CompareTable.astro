@@ -1,0 +1,170 @@
+---
+/**
+ * Every service side by side, one column per package. Rows come from
+ * compareGroups in data/services.ts; add-on prices come from addOns there.
+ * The price row follows the vehicle-size switch in Pricing.astro.
+ */
+import { bookHref } from '../lib/booking';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { packages, addOns, compareGroups, vehicleSizes, type CompareCell } from '../data/services';
+
+type Shown = { kind: 'yes' } | { kind: 'no' } | { kind: 'addon'; text: string } | { kind: 'note'; text: string };
+const show = (c: CompareCell, slug: string): Shown => {
+  if (typeof c === 'object') {
+    const a = addOns.find((x) => x.id === c.addOn);
+    if (!a) return { kind: 'no' };
+    return a.includedIn.includes(slug) ? { kind: 'yes' } : { kind: 'addon', text: a.priceLabel };
+  }
+  if (c === true) return { kind: 'yes' };
+  if (c === false) return { kind: 'no' };
+  return { kind: 'note', text: c };
+};
+
+const sizeNames = JSON.stringify(Object.fromEntries(vehicleSizes.map((v) => [v.id, v.name])));
+const col = (p: (typeof packages)[number]) => (p.badge ? 'ct-pop' : '');
+---
+
+<section id="compare" class="section scroll-mt-20 !pt-0">
+  <div class="container-x">
+    <SectionHeading eyebrow="Compare" title="What each package includes" />
+
+    <div class="card -mx-5 mt-12 rounded-none border-x-0 sm:mx-0 sm:rounded-2xl sm:border-x" data-reveal>
+      <table class="ct w-full table-fixed border-separate border-spacing-0 text-left">
+        <caption class="sr-only">What each detailing package includes, with add-on prices</caption>
+        <colgroup>
+          <col />
+          {packages.map(() => <col class="w-[22%] sm:w-[19%] lg:w-[20%]" />)}
+        </colgroup>
+        <thead>
+          <tr>
+            <td class="ct-head !text-left sm:rounded-tl-2xl">
+              <span class="block pl-3 text-xs leading-snug text-fog-400 sm:text-[13px] lg:pl-5">
+                Prices for <span class="text-fog-300" data-size-name={sizeNames}>{vehicleSizes[0].name}</span>
+              </span>
+            </td>
+            {packages.map((p, i) => (
+              <th scope="col" class:list={['ct-head text-center', col(p), i === packages.length - 1 && 'sm:rounded-tr-2xl']}>
+                <span class="block font-display text-xs leading-tight text-white sm:text-base sm:[font-stretch:106%]">
+                  <span class="sm:hidden">{p.name.split(' ')[0]}</span>
+                  <span class="hidden sm:inline">{p.name}</span>
+                </span>
+                <span class="figure mt-1 block text-[13px] text-fog-300 sm:text-sm" data-price={JSON.stringify(p.prices)}>${p.prices.sedan}</span>
+              </th>
+            ))}
+          </tr>
+        </thead>
+
+        {compareGroups.map((g) => (
+          <tbody>
+            <tr>
+              <th scope="colgroup" class="ct-group">{g.name}</th>
+              {packages.map((p) => <td class:list={['ct-group', col(p)]}></td>)}
+            </tr>
+            {g.rows.map((r) => (
+              <tr>
+                <th scope="row" class="ct-label">{r.label}</th>
+                {packages.map((p) => {
+                  const s = show(r.cells[p.slug] ?? false, p.slug);
+                  return (
+                    <td class:list={['ct-cell', col(p)]}>
+                      {s.kind === 'yes' && (<><Icon name="check" size={16} class="mx-auto text-white" /><span class="sr-only">Included</span></>)}
+                      {s.kind === 'no' && (<><span class="text-white/20" aria-hidden="true">–</span><span class="sr-only">Not included</span></>)}
+                      {s.kind === 'addon' && (<span class="figure text-xs text-fog-300 sm:text-[13px]">{s.text}<span class="sr-only"> add-on</span></span>)}
+                      {s.kind === 'note' && <span class="text-xs leading-snug text-white sm:text-[13px]">{s.text}</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+
+        <tfoot>
+          <tr>
+            <th scope="row" class="ct-label ct-foot">Est. time</th>
+            {packages.map((p) => <td class:list={['ct-cell ct-foot figure text-xs text-fog-300 sm:text-[13px]', col(p)]}>{p.time.replace(/\s*–\s*/, '–').replace(' hours', ' h')}</td>)}
+          </tr>
+          <tr>
+            <td class="sm:rounded-bl-2xl"></td>
+            {packages.map((p, i) => (
+              <td class:list={['ct-cell !border-t-0 !pt-0 !pb-5 sm:!pb-6', col(p), i === packages.length - 1 && 'sm:rounded-br-2xl']}>
+                <a
+                  href={bookHref(p.slug)}
+                  data-book-link={bookHref(p.slug).startsWith('/') ? p.slug : undefined}
+                  class:list={[p.badge ? 'btn-primary' : 'btn-ghost', 'btn-sm w-full !px-2']}
+                  data-track={`cta_compare_${p.slug}`}
+                  aria-label={`Book ${p.name}`}
+                >
+                  Book
+                </a>
+              </td>
+            ))}
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+
+    <p class="mt-4 text-sm text-fog-400" data-reveal>A price in a column is an optional add-on for that package.</p>
+  </div>
+</section>
+
+<style>
+  .ct th,
+  .ct td {
+    vertical-align: middle;
+  }
+  .ct-head {
+    position: sticky;
+    top: 72px;
+    z-index: 1;
+    background: var(--color-ink-900);
+    border-bottom: 1px solid rgb(238 240 245 / 0.08);
+    padding: 1rem 0.25rem;
+  }
+  .ct-head.ct-pop {
+    background: var(--color-ink-850);
+  }
+  .ct-group {
+    padding: 1.75rem 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-white);
+  }
+  th.ct-group {
+    padding-left: 1rem;
+  }
+  .ct-label {
+    padding: 0.75rem 0.5rem 0.75rem 1rem;
+    border-top: 1px solid rgb(238 240 245 / 0.06);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--color-fog-300);
+  }
+  .ct-cell {
+    padding: 0.75rem 0.375rem;
+    border-top: 1px solid rgb(238 240 245 / 0.06);
+    text-align: center;
+  }
+  /* The first row of each group sits right under its name, without a rule. */
+  tr:has(> .ct-group) + tr > * {
+    border-top-color: transparent;
+  }
+  .ct-foot {
+    border-top-color: rgb(238 240 245 / 0.12);
+  }
+  .ct-pop {
+    background: var(--color-ink-850);
+  }
+  @media (min-width: 640px) {
+    .ct-head { padding: 1.25rem 0.75rem; }
+    .ct-label { padding: 0.875rem 1rem 0.875rem 1.5rem; font-size: 0.9375rem; }
+    th.ct-group { padding-left: 1.5rem; }
+    .ct-cell { padding: 0.875rem 0.75rem; }
+  }
+  @media (min-width: 1024px) {
+    .ct-label { padding-left: 2rem; }
+    th.ct-group { padding-left: 2rem; }
+  }
+</style>

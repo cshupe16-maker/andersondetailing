@@ -3,7 +3,7 @@
 import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
-import { business, telHref, smsHref } from '../data/business';
+import { business, telHref, smsHref, mailHref, showPhone, showTexts } from '../data/business';
 import { packages } from '../data/services';
 
 const deposits = [...new Set(packages.map((p) => p.deposit))].sort((a, b) => a - b);
@@ -34,17 +34,30 @@ const depositRange = deposits.length > 1 ? `$${deposits[0]}–$${deposits[deposi
           <a href="/quote" class="btn-ghost w-full" data-track="cta_quote_home_start">Get a photo quote</a>
         </div>
       </div>
-      <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay:100ms">
-        <Icon name="phone" size={18} class="text-fog-400" />
-        <h3 class="title-md mt-4 text-white">Call or text</h3>
-        <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
-          Rather talk it through? Call or text <span class="tabular-nums text-white">{business.phone}</span> with questions about your vehicle or timing.
-        </p>
-        <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
-          <a href={telHref} class="btn-ghost" data-track="cta_call_home_start">Call</a>
-          {business.acceptsTexts && <a href={smsHref} class="btn-ghost" data-track="cta_text_home_start">Text</a>}
+      {showPhone ? (
+        <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay:100ms">
+          <Icon name="phone" size={18} class="text-fog-400" />
+          <h3 class="title-md mt-4 text-white">{showTexts ? 'Call or text' : 'Call us'}</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
+            Rather talk it through? {showTexts ? 'Call or text' : 'Call'} <span class="tabular-nums text-white">{business.phone}</span> with questions about your vehicle or timing.
+          </p>
+          <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
+            <a href={telHref} class="btn-ghost" data-track="cta_call_home_start">Call</a>
+            {showTexts && <a href={smsHref} class="btn-ghost" data-track="cta_text_home_start">Text</a>}
+          </div>
         </div>
-      </div>
+      ) : (
+        <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay:100ms">
+          <Icon name="mail" size={18} class="text-fog-400" />
+          <h3 class="title-md mt-4 text-white">Email us</h3>
+          <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
+            Questions about your vehicle or timing? Email <span class="text-white">{business.email}</span> and we’ll get back to you.
+          </p>
+          <div class="mt-auto pt-8">
+            <a href={mailHref} class="btn-ghost w-full" data-track="cta_email_home_start">Email us</a>
+          </div>
+        </div>
+      )}
     </div>
   </div>
 </section>

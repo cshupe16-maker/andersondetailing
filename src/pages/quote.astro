@@ -5,6 +5,7 @@ import QuoteForm from '../components/QuoteForm.astro';
 import Icon from '../components/Icon.astro';
 import { bookHref } from '../lib/booking';
 import { breadcrumbSchema } from '../lib/schema';
+import { replyBy } from '../data/business';
 
 const book = bookHref();
 ---
@@ -18,7 +19,7 @@ const book = bookHref();
   <PageHero
     eyebrow="Free photo quote"
     title="Not sure what you need?"
-    subtitle="Snap a few photos, tell us about your vehicle, and we’ll text you a confirmed price, usually the same day. No obligation."
+    subtitle={`Snap a few photos, tell us about your vehicle, and we’ll ${replyBy} you a confirmed price, usually the same day. No obligation.`}
   >
     <p class="mt-6 text-sm text-fog-300" data-reveal>
       Already know what you want?{' '}

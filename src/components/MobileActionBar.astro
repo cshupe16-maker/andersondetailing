@@ -2,15 +2,21 @@
 /** Thumb-zone action bar on phones: the #1 conversion lever for local services. */
 import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
-import { business, telHref, smsHref } from '../data/business';
+import { telHref, smsHref, mailHref, showPhone, showTexts } from '../data/business';
 ---
 
 <div class="fixed inset-x-3 bottom-3 z-40 rounded-[14px] border border-white/10 bg-ink-800 p-1 shadow-[0_8px_24px_rgb(0_0_0/0.45)] md:hidden" style="margin-bottom: env(safe-area-inset-bottom);">
-  <div class:list={['grid gap-1', business.acceptsTexts ? 'grid-cols-[1fr_1fr_1.4fr]' : 'grid-cols-[1fr_1.4fr]']}>
-    <a href={telHref} class="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] text-white transition-colors active:bg-ink-700">
-      <Icon name="phone" size={16} class="text-fog-300" />Call
-    </a>
-    {business.acceptsTexts && (
+  <div class:list={['grid gap-1', showTexts ? 'grid-cols-[1fr_1fr_1.4fr]' : 'grid-cols-[1fr_1.4fr]']}>
+    {showPhone ? (
+      <a href={telHref} class="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] text-white transition-colors active:bg-ink-700">
+        <Icon name="phone" size={16} class="text-fog-300" />Call
+      </a>
+    ) : (
+      <a href={mailHref} class="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] text-white transition-colors active:bg-ink-700">
+        <Icon name="mail" size={16} class="text-fog-300" />Email
+      </a>
+    )}
+    {showTexts && (
       <a href={smsHref} class="flex h-11 items-center justify-center gap-2 rounded-[10px] text-[15px] text-white transition-colors active:bg-ink-700">
         <Icon name="message" size={16} class="text-fog-300" />Text
       </a>

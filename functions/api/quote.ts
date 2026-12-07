@@ -19,7 +19,7 @@
  * LEADS_WEBHOOK_URL must be set, otherwise the endpoint refuses requests so
  * none are silently lost.
  */
-import { business } from '../../src/data/business';
+import { business, showPhone, showTexts, replyBy } from '../../src/data/business';
 import { bookHref, isExternal } from '../../src/lib/booking';
 import { priceFor, packageBySlug, vehicleSizes, addOns, type VehicleSize } from '../../src/data/services';
 
@@ -134,7 +134,9 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
   if (!pkg && pkgSlug !== 'unsure') problems.push('package');
   if (!sizeInfo) problems.push('vehicle size');
   if (name.length < 2) problems.push('name');
-  if (phone.replace(/\D/g, '').length < 10) problems.push('phone number');
+  // Phone is required only while the site offers texting; otherwise it is optional but must look like a number.
+  const digits = phone.replace(/\D/g, '').length;
+  if ((showTexts || phone) && digits < 10) problems.push('phone number');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('email');
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push('date');
   if (window && !business.timeWindows.includes(window as (typeof business.timeWindows)[number])) problems.push('time');
@@ -191,7 +193,7 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
     ['Wants it done', when],
     ['Location', location],
     ['Customer', name],
-    ['Phone', phone],
+    ['Phone', phone || '—'],
     ['Email', email],
     ['SMS consent', smsConsent ? 'Yes' : 'No'],
     ['Notes', notes || '—'],
@@ -238,14 +240,14 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
         subject: `We got your quote request — ${business.name}`,
         html: `<div style="font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">
           <p>Hi ${esc(name.split(' ')[0])},</p>
-          <p>Thanks for sending your vehicle details to ${esc(business.name)}! We’ll look over your ${photos.length ? 'photos' : 'request'} and text you a confirmed price, usually the same day.</p>
+          <p>Thanks for sending your vehicle details to ${esc(business.name)}! We’ll look over your ${photos.length ? 'photos' : 'request'} and ${replyBy} you a confirmed price, usually the same day.</p>
           ${table([
             ['Package', pkg ? `${pkg.name} (${sizeInfo.name})` : `We’ll recommend one (${sizeInfo.name})`],
             ['Estimate', totalLabel],
             ['Wants it done', when],
           ])}
           <p><a href="${esc(bookUrl)}" style="display:inline-block;background:#12a8f0;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Ready now? Book your detail</a></p>
-          <p style="font-size:13px;color:#667">Questions? Reply to this email or call ${esc(business.phone)}.</p>
+          <p style="font-size:13px;color:#667">Questions? Reply to this email${showPhone ? ` or call ${esc(business.phone)}` : ''}.</p>
         </div>`,
       }).catch((err) => console.error('customer email failed', err)),
     );

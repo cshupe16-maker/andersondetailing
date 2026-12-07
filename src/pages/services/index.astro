@@ -2,11 +2,13 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Pricing from '../../components/Pricing.astro';
+import CompareTable from '../../components/CompareTable.astro';
 import AddOns from '../../components/AddOns.astro';
 import Process from '../../components/Process.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import { breadcrumbSchema } from '../../lib/schema';
 import { lowestPrice } from '../../data/services';
+import { servicesHeroPhoto } from '../../lib/gallery';
 ---
 
 <Base
@@ -18,8 +20,10 @@ import { lowestPrice } from '../../data/services';
     eyebrow="Services and pricing"
     title="Three packages.<br/>Zero guesswork"
     subtitle="Simple, upfront pricing based on vehicle size. Pick the package that fits, add what you need, and book online."
+    photo={servicesHeroPhoto()}
   />
   <Pricing />
+  <CompareTable />
   <AddOns />
   <Process />
   <CtaBand />

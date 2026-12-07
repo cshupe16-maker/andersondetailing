@@ -2,7 +2,7 @@
 import { bookHref } from '../lib/booking';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { business, hoursSummary, telHref, smsHref } from '../data/business';
+import { business, hoursSummary, telHref, smsHref, mailHref, showPhone, showTexts } from '../data/business';
 import { packages } from '../data/services';
 const year = new Date().getFullYear();
 ---
@@ -59,15 +59,17 @@ const year = new Date().getFullYear();
         <h2 class="text-sm text-fog-400">Get in touch</h2>
         <!-- NAP block: must match Google Business Profile exactly. -->
         <address class="mt-4 space-y-3 text-[15px] not-italic">
-          <a href={telHref} class="flex items-center gap-3 text-white tabular-nums">
-            <Icon name="phone" size={16} class="text-fog-400" />{business.phone}
-          </a>
-          {business.acceptsTexts && (
+          {showPhone && (
+            <a href={telHref} class="flex items-center gap-3 text-white tabular-nums">
+              <Icon name="phone" size={16} class="text-fog-400" />{business.phone}
+            </a>
+          )}
+          {showTexts && (
             <a href={smsHref} class="flex items-center gap-3 text-fog-300 transition-colors hover:text-white">
               <Icon name="message" size={16} class="text-fog-400" />Text us
             </a>
           )}
-          <a href={`mailto:${business.email}`} class="flex items-center gap-3 text-fog-300 transition-colors hover:text-white">
+          <a href={mailHref} class:list={['flex items-center gap-3 transition-colors hover:text-white', showPhone ? 'text-fog-300' : 'text-white']}>
             <Icon name="mail" size={16} class="text-fog-400" />{business.email}
           </a>
           <p class="flex items-start gap-3 text-fog-300">
@@ -93,7 +95,7 @@ const year = new Date().getFullYear();
       <p>© {year} {business.name}. All rights reserved.</p>
       <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
         <a href="/privacy" class="transition-colors hover:text-white">Privacy</a>
-        <a href="/terms" class="transition-colors hover:text-white">Terms and SMS</a>
+        <a href="/terms" class="transition-colors hover:text-white">{showTexts ? 'Terms and SMS' : 'Terms'}</a>
         {business.credit && (
           business.credit.url
             ? <a href={business.credit.url} target="_blank" rel="noopener" class="transition-colors hover:text-white">{business.credit.label}</a>

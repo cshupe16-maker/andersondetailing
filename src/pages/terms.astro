@@ -1,6 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
-import { business } from '../data/business';
+import { business, showPhone } from '../data/business';
 import { packages, conditionDisclaimer } from '../data/services';
 const updated = 'December 7, 2026';
 ---
@@ -49,7 +49,7 @@ const updated = 'December 7, 2026';
         <p>Content on this site is provided for general information. Prices and services may change; the price confirmed for your booking is the price you pay, subject to the condition policy above.</p>
 
         <h2>Contact</h2>
-        <p>{business.name} · {business.address.city}, {business.address.region} · {business.phone} · <a href={`mailto:${business.email}`}>{business.email}</a></p>
+        <p>{business.name} · {business.address.city}, {business.address.region} · {showPhone && <>{business.phone} · </>}<a href={`mailto:${business.email}`}>{business.email}</a></p>
       </div>
     </div>
   </section>

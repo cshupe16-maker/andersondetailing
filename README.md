@@ -18,10 +18,10 @@ Almost everything lives in three files:
 | What                                         | File                         |
 | -------------------------------------------- | ---------------------------- |
 | Phone, email, hours, service area, hero copy, **Square booking links** | `src/data/business.ts` |
-| Packages, prices, add-ons, deposits, policy  | `src/data/services.ts`       |
+| Packages, prices, add-ons, deposits, policy, compare table rows | `src/data/services.ts` |
 | FAQ                                          | `src/data/faqs.ts`           |
 | Real customer reviews                        | `src/data/reviews.ts`        |
-| Photos (auto-optimized)                      | `src/assets/gallery/`, captions in `src/data/gallery.ts` |
+| Photos (auto-optimized)                      | `src/assets/gallery/`; captions and which photo shows on /services in `src/data/gallery.ts` |
 
 `npm run check:launch` lists every placeholder that still needs real info.
 
