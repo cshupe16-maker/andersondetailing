@@ -1,0 +1,29 @@
+---
+/** Home page: where Anderson works, in brief. The map and area details live on /service-area. */
+import Icon from './Icon.astro';
+import { business } from '../data/business';
+
+const shown = business.serviceAreas.slice(0, 12);
+---
+
+<section class="section !pt-0">
+  <div class="container-x">
+    <div class="card grid gap-10 p-6 sm:p-10 lg:grid-cols-12 lg:items-center" data-reveal>
+      <div class="lg:col-span-5">
+        <p class="eyebrow">{business.serviceModes.mobile ? 'Mobile or drop-off' : 'Service area'}</p>
+        <h2 class="display-lg mt-3 text-white lg:text-[2.5rem]">We come to you</h2>
+        <p class="mt-4 max-w-md text-lg leading-[1.6] text-fog-300">
+          Book mobile service at your home or work anywhere in {business.counties.join(' and ')}, or drop your vehicle off in {business.address.city}. Same price either way.
+        </p>
+        <a href="/service-area" class="mt-8 inline-flex items-center gap-2 text-[15px] text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">
+          See the full service area <Icon name="arrow" size={16} />
+        </a>
+      </div>
+      <ul class="grid grid-cols-2 gap-x-6 gap-y-3 text-[15px] text-fog-300 sm:grid-cols-3 lg:col-span-7" aria-label="Cities we serve">
+        {shown.map((c) => (
+          <li class="flex items-center gap-2"><Icon name="map" size={16} class="shrink-0 text-fog-400" />{c}</li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ServiceArea from '../components/ServiceArea.astro';
-import Pricing from '../components/Pricing.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { business } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
@@ -32,7 +31,10 @@ import { breadcrumbSchema } from '../lib/schema';
         </div>
       ))}
     </div>
+    <p class="container-x mt-8 text-[15px] text-fog-300" data-reveal>
+      Prices are the same in every city, mobile or drop-off.{' '}
+      <a href="/services" class="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">See packages and pricing</a>
+    </p>
   </section>
-  <Pricing />
   <CtaBand />
 </Base>

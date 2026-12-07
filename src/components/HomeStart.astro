@@ -1,0 +1,50 @@
+---
+/** Home page close: the three ways to get started. */
+import { bookHref } from '../lib/booking';
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { business, telHref, smsHref } from '../data/business';
+import { packages } from '../data/services';
+
+const deposits = [...new Set(packages.map((p) => p.deposit))].sort((a, b) => a - b);
+const depositRange = deposits.length > 1 ? `$${deposits[0]}–$${deposits[deposits.length - 1]}` : `$${deposits[0]}`;
+---
+
+<section class="section !pt-0">
+  <div class="container-x">
+    <SectionHeading eyebrow="Get started" title="Three ways to book" />
+    <div class="mt-12 grid gap-4 lg:grid-cols-3">
+      <div class="card flex flex-col p-6 sm:p-8" data-reveal>
+        <Icon name="calendar" size={18} class="text-fog-400" />
+        <h3 class="title-md mt-4 text-white">Book online</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
+          Pick your package, vehicle size and a time that works. A {depositRange} deposit holds your spot and comes off the final bill.
+        </p>
+        <div class="mt-auto pt-8">
+          <a href={bookHref()} class="btn-primary w-full" data-track="cta_book_home_start">{business.hero.cta}<Icon name="arrowUpRight" size={18} /></a>
+        </div>
+      </div>
+      <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay:50ms">
+        <Icon name="camera" size={18} class="text-fog-400" />
+        <h3 class="title-md mt-4 text-white">Send photos for a quote</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
+          Not sure which package fits, or dealing with stains, pet hair or odors? Send a few photos and get a price before you book.
+        </p>
+        <div class="mt-auto pt-8">
+          <a href="/quote" class="btn-ghost w-full" data-track="cta_quote_home_start">Get a photo quote</a>
+        </div>
+      </div>
+      <div class="card flex flex-col p-6 sm:p-8" data-reveal style="--reveal-delay:100ms">
+        <Icon name="phone" size={18} class="text-fog-400" />
+        <h3 class="title-md mt-4 text-white">Call or text</h3>
+        <p class="mt-2 text-[15px] leading-relaxed text-fog-300">
+          Rather talk it through? Call or text <span class="tabular-nums text-white">{business.phone}</span> with questions about your vehicle or timing.
+        </p>
+        <div class="mt-auto grid gap-3 pt-8 sm:grid-cols-2">
+          <a href={telHref} class="btn-ghost" data-track="cta_call_home_start">Call</a>
+          {business.acceptsTexts && <a href={smsHref} class="btn-ghost" data-track="cta_text_home_start">Text</a>}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
