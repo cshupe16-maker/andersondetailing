@@ -2,7 +2,6 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ServiceArea from '../components/ServiceArea.astro';
-import Pricing from '../components/Pricing.astro';
 import CtaBand from '../components/CtaBand.astro';
 import { business } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
@@ -15,24 +14,27 @@ import { breadcrumbSchema } from '../lib/schema';
 >
   <PageHero
     eyebrow="Service area"
-    title={`Detailing across<br/>${business.counties.join(' & ')}`}
+    title={`Detailing across<br/>${business.counties.join(' and ')}`}
     subtitle={`Based in ${business.address.city}. Book mobile service at your home or work, or drop your vehicle off. Same upfront pricing everywhere we go.`}
   />
   <ServiceArea />
   <section class="section !pt-0">
-    <div class="container-x grid gap-5 md:grid-cols-3">
+    <div class="container-x grid gap-4 md:grid-cols-3">
       {[
         ['Ogden & North Ogden', 'From the East Bench to downtown and up through North Ogden and Pleasant View, we detail daily drivers, family haulers and weekend toys.'],
         ['Roy, Riverdale & West Weber', 'Roy, Riverdale, West Haven, Hooper, Plain City and Farr West. Winter road salt is no match for a proper undercarriage rinse and sealant.'],
         ['Layton, Clearfield & Davis County', 'Layton, Clearfield, Syracuse and Kaysville. Book mobile service at the office and come back to a clean car after work.'],
       ].map(([t, b]) => (
-        <div class="card p-7" data-reveal>
-          <h2 class="font-display text-lg font-extrabold text-white uppercase" style="font-stretch:118%">{t}</h2>
-          <p class="mt-3 text-sm leading-relaxed text-fog-300">{b}</p>
+        <div class="card p-6" data-reveal>
+          <h2 class="title-md text-white">{t}</h2>
+          <p class="mt-3 text-[15px] leading-relaxed text-fog-300">{b}</p>
         </div>
       ))}
     </div>
+    <p class="container-x mt-8 text-[15px] text-fog-300" data-reveal>
+      Prices are the same in every city, mobile or drop-off.{' '}
+      <a href="/services" class="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">See packages and pricing</a>
+    </p>
   </section>
-  <Pricing />
   <CtaBand />
 </Base>

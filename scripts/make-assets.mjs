@@ -18,31 +18,28 @@ const font = async (p) =>
   `data:font/woff2;base64,${(await readFile(new URL(`node_modules/${p}`, root))).toString('base64')}`;
 const svg = await readFile(new URL('public/favicon.svg', root), 'utf8');
 
+const heroPhoto = `data:image/png;base64,${(await readFile(new URL('src/assets/hero/wasatch-dawn-truck.png', root))).toString('base64')}`;
+
 const css = `
 @font-face{font-family:Archivo;src:url(${await font('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2')});font-weight:100 900;font-stretch:62% 125%}
-@font-face{font-family:Inter;src:url(${await font('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2')});font-weight:100 900}
-*{margin:0;box-sizing:border-box}body{background:#060709}`;
+*{margin:0;box-sizing:border-box}body{background:#0b0d14}`;
 
+// Social card: the hero scene, headline on the calm sky. Same ink ramp and amber accent as the site.
 const og = `<html><head><style>${css}
-.card{width:1200px;height:630px;position:relative;overflow:hidden;font-family:Inter;color:#e9edf2;
- background:radial-gradient(ellipse 60% 70% at 85% 10%,rgba(34,84,128,.75),transparent 70%),radial-gradient(ellipse 50% 60% at 0% 100%,rgba(16,40,64,.7),transparent 70%),#070a0e}
-.bar{position:absolute;left:-10%;right:-10%;border-radius:50%;filter:blur(16px)}
-.b1{top:90px;height:30px;transform:rotate(-9deg);background:linear-gradient(90deg,transparent 40%,rgba(220,240,255,.35) 70%,rgba(255,255,255,.6) 82%,transparent 96%)}
-.b2{top:150px;height:10px;filter:blur(5px);transform:rotate(-9deg);background:linear-gradient(90deg,transparent 50%,rgba(255,255,255,.45) 78%,transparent 94%)}
-.wrap{position:absolute;inset:0;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between}
-.logo{display:flex;align-items:center;gap:18px}.logo svg{width:64px;height:64px}
-.name{font-family:Archivo;font-stretch:125%;font-weight:800;font-size:30px;letter-spacing:.02em;text-transform:uppercase}
-.sub{font-size:13px;letter-spacing:.32em;color:#8d97a7;text-transform:uppercase;margin-top:6px;font-weight:600}
-h1{font-family:Archivo;font-stretch:125%;font-weight:850;font-size:84px;line-height:.92;letter-spacing:-.035em;text-transform:uppercase;
- background:linear-gradient(100deg,#fff 0%,#c9d3df 30%,#fff 50%,#8a96a8 70%,#fff 100%);-webkit-background-clip:text;color:transparent}
-h2{font-family:Archivo;font-stretch:120%;font-weight:800;font-size:40px;text-transform:uppercase;letter-spacing:-.02em;margin-top:14px;
- background:linear-gradient(95deg,#8fe0ff,#3ec6ff 45%,#4f8dff);-webkit-background-clip:text;color:transparent}
-.foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:24px;color:#cfd6df}
-.pill{background:linear-gradient(180deg,#7ad9ff,#3ec6ff 55%,#12a8f0);color:#03131d;font-weight:700;padding:16px 30px;border-radius:999px;font-size:24px}
-</style></head><body><div class="card"><div class="bar b1"></div><div class="bar b2"></div><div class="wrap">
+.card{width:1200px;height:630px;position:relative;overflow:hidden;font-family:Archivo;color:#eef0f5;background:#0b0d14 url(${heroPhoto}) 0% 50%/cover no-repeat}
+.shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,13,20,.9) 0%,rgba(11,13,20,.7) 40%,rgba(11,13,20,0) 60%),linear-gradient(180deg,rgba(11,13,20,.5) 0%,rgba(11,13,20,0) 25%,rgba(11,13,20,0) 70%,rgba(11,13,20,.85) 100%)}
+.wrap{position:absolute;inset:0;padding:64px 72px;display:flex;flex-direction:column;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:16px}.logo svg{width:56px;height:56px}
+.name{font-stretch:110%;font-weight:600;font-size:28px}
+.sub{font-size:17px;color:#7a8296;margin-top:4px}
+h1{font-stretch:112%;font-weight:500;font-size:58px;line-height:1.06;letter-spacing:-.03em;max-width:480px}
+h1 span{display:block;color:#a3a9b8}
+.foot{display:flex;justify-content:space-between;align-items:flex-end;font-size:22px;color:#a3a9b8}
+.url{color:#e8a43c}
+</style></head><body><div class="card"><div class="shade"></div><div class="wrap">
 <div class="logo">${svg}<div><div class="name">Anderson</div><div class="sub">Auto Detailing</div></div></div>
-<div><h1>Ogden’s Trusted<br/>Auto Detailing</h1><h2>Done right, every time.</h2></div>
-<div class="foot"><div>Packages from $110 · Upfront pricing by vehicle size</div><div class="pill">andersondetail.com</div></div>
+<h1>Ogden’s trusted auto detailing<span>Done right, every time</span></h1>
+<div class="foot"><div>Packages from $110 · Upfront pricing by vehicle size</div><div class="url">andersondetail.com</div></div>
 </div></div></body></html>`;
 
 const icon = (size) => `<html><head><style>${css} svg{width:${size}px;height:${size}px;display:block}</style></head><body>${svg}</body></html>`;
@@ -53,10 +50,10 @@ async function shot(html, w, h, file) {
   await page.setViewportSize({ width: w, height: h });
   await page.setContent(html, { waitUntil: 'load' });
   await page.evaluate(async () => {
-    await Promise.all([document.fonts.load('800 40px Archivo'), document.fonts.load('500 20px Inter')]);
+    await document.fonts.load('500 40px Archivo');
     await document.fonts.ready;
   });
-  const missing = await page.evaluate(() => !document.fonts.check('800 40px Archivo'));
+  const missing = await page.evaluate(() => !document.fonts.check('500 40px Archivo'));
   if (missing) throw new Error('Archivo font failed to load');
   await page.screenshot({ path: pub(file), omitBackground: false });
   console.log('wrote public/' + file);

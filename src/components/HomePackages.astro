@@ -1,0 +1,52 @@
+---
+/**
+ * Home page: the three packages at a glance. Each card goes to that package's
+ * own page; the full price table and add-ons live on /services.
+ */
+import Icon from './Icon.astro';
+import SectionHeading from './SectionHeading.astro';
+import { packages } from '../data/services';
+---
+
+<section class="section">
+  <div class="container-x">
+    <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+      <SectionHeading
+        eyebrow="Packages"
+        title="Three packages, priced by vehicle size"
+        subtitle="Pick the level of clean your vehicle needs. Every price is listed upfront, and extras are always your call."
+      />
+      <a href="/services" class="btn-ghost shrink-0" data-reveal>Compare packages and add-ons</a>
+    </div>
+
+    <div class="mt-12 grid gap-4 lg:grid-cols-3">
+      {packages.map((p, i) => (
+        <a
+          href={`/services/${p.slug}`}
+          class:list={['card group flex flex-col p-6 transition-colors hover:bg-ink-850 sm:p-8', p.badge && '!border-white/[0.14]']}
+          data-reveal
+          style={`--reveal-delay:${i * 50}ms`}
+        >
+          <div class="flex items-baseline justify-between gap-4">
+            <h3 class="font-display text-2xl text-white" style="font-stretch:108%">{p.name}</h3>
+            {p.badge && <span class="shrink-0 text-sm text-accent">{p.badge}</span>}
+          </div>
+          <p class="mt-2 mb-8 text-[15px] leading-relaxed text-fog-300">{p.tagline}</p>
+          <dl class="mt-auto flex items-baseline gap-6 border-t border-dashed border-white/[0.12] pt-4">
+            <div>
+              <dt class="text-sm text-fog-400">From</dt>
+              <dd class="figure mt-1 text-2xl text-white">${p.prices.sedan}</dd>
+            </div>
+            <div>
+              <dt class="text-sm text-fog-400">Takes about</dt>
+              <dd class="figure mt-1 text-white">{p.time}</dd>
+            </div>
+          </dl>
+          <span class="flex items-center gap-2 pt-8 text-[15px] text-fog-300 transition-colors group-hover:text-white">
+            See what’s included <Icon name="arrow" size={16} />
+          </span>
+        </a>
+      ))}
+    </div>
+  </div>
+</section>

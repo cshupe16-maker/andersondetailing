@@ -73,7 +73,7 @@ export const packages: Package[] = [
   {
     slug: 'full-detail',
     name: 'Full Detail',
-    badge: 'Most Popular',
+    badge: 'Most popular',
     prices: { sedan: 220, midsize: 260, large: 300 },
     deposit: 50,
     tagline: 'Our complete interior & exterior deep clean—built for daily drivers and Utah weather.',

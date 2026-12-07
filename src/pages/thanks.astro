@@ -6,39 +6,39 @@ import { bookHref } from '../lib/booking';
 ---
 
 <Base title="Quote request received" noindex>
-  <section class="relative isolate overflow-hidden pb-24 pt-36 sm:pt-44">
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_60%_at_50%_0%,rgb(62_198_255/0.22),transparent_70%)]"></div>
-    <div class="container-x max-w-3xl text-center">
-      <span class="mx-auto grid size-20 place-items-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/40">
-        <Icon name="check" size={38} stroke={2.4} />
-      </span>
-      <h1 class="display-xl chrome-text mt-8 text-[clamp(2.4rem,6vw,4.6rem)]">Got it, thanks!</h1>
-      <p class="mx-auto mt-6 max-w-xl text-lg text-fog-300">
+  <section class="pb-24 pt-32 sm:pt-40">
+    <div class="container-x max-w-2xl">
+      <p class="eyebrow flex items-center gap-2"><Icon name="checkCircle" size={16} />Quote request received</p>
+      <h1 class="display-xl mt-4 text-white">Got it, thanks</h1>
+      <p class="mt-6 max-w-xl text-lg leading-[1.6] text-fog-300">
         We’ll look over your request and text you a confirmed price, usually the same day.
       </p>
 
-      <div class="card mx-auto mt-10 max-w-xl p-7 text-left" data-summary hidden>
-        <p class="eyebrow">Quote <span data-id></span></p>
-        <dl class="mt-5 space-y-3 text-sm">
-          <div class="flex justify-between gap-6"><dt class="text-fog-400">Package</dt><dd class="text-right font-semibold text-white" data-f="packageName"></dd></div>
+      <div class="card mt-10 p-6" data-summary hidden>
+        <div class="flex items-baseline justify-between gap-4">
+          <p class="title-md text-white">Your quote request</p>
+          <p class="figure text-sm text-fog-300" data-id></p>
+        </div>
+        <dl class="mt-4 space-y-2 border-t border-dashed border-white/[0.12] pt-4 text-sm">
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Package</dt><dd class="text-right text-white" data-f="packageName"></dd></div>
           <div class="flex justify-between gap-6"><dt class="text-fog-400">Vehicle</dt><dd class="text-right text-white" data-f="sizeName"></dd></div>
           <div class="flex justify-between gap-6"><dt class="text-fog-400">Wants it done</dt><dd class="text-right text-white" data-f="when"></dd></div>
-          <div class="flex justify-between gap-6"><dt class="text-fog-400">Estimate</dt><dd class="text-right font-semibold text-white" data-f="totalLabel"></dd></div>
-          <div class="flex justify-between gap-6"><dt class="text-fog-400">Photos</dt><dd class="text-right text-white" data-f="photoCount"></dd></div>
+          <div class="flex justify-between gap-6"><dt class="text-fog-400">Photos</dt><dd class="figure text-right text-white" data-f="photoCount"></dd></div>
         </dl>
+        <div class="mt-4 flex items-baseline justify-between gap-6 border-t border-white/[0.08] pt-4">
+          <span class="text-sm text-fog-300">Estimate</span>
+          <span class="figure text-right text-2xl text-white" data-f="totalLabel"></span>
+        </div>
       </div>
 
-      <div class="mt-10">
-        <a href={bookHref()} class="btn-primary !px-9 !py-4 text-base" data-book-now data-track="book_from_thanks">
-          <Icon name="calendar" size={19} /><span>Ready now? Book your detail</span>
+      <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+        <a href={bookHref()} class="btn-primary" data-book-now data-track="book_from_thanks">
+          <span>Ready now? Book your detail</span><Icon name="arrowUpRight" size={18} />
         </a>
-        <p class="mt-3 text-xs text-fog-400">Or wait for our text. Your confirmed price will include a link to book.</p>
-      </div>
-
-      <div class="mt-12 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Questions? {business.phone}</a>
         <a href="/" class="btn-ghost">Back to home</a>
       </div>
+      <p class="mt-4 text-sm text-fog-400">Or wait for our text. Your confirmed price will include a link to book.</p>
+      <p class="mt-8 text-sm text-fog-300">Questions? <a href={telHref} class="text-white underline decoration-white/30 underline-offset-4 tabular-nums">{business.phone}</a></p>
     </div>
   </section>
 </Base>
@@ -50,7 +50,7 @@ import { bookHref } from '../lib/booking';
     const q = JSON.parse(sessionStorage.getItem('aad_quote') ?? 'null');
     if (q && q.id === params.get('id')) {
       $('[data-summary]').hidden = false;
-      $('[data-id]').textContent = `#${q.id}`;
+      $('[data-id]').textContent = q.id;
       for (const el of document.querySelectorAll<HTMLElement>('[data-f]')) {
         const v = q[el.dataset.f!];
         el.textContent = el.dataset.f === 'photoCount' ? (v ? `${v} sent` : 'None') : (v ?? '');

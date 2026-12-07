@@ -4,12 +4,11 @@ interface Props { eyebrow: string; title: string; subtitle?: string }
 const { eyebrow, title, subtitle } = Astro.props;
 ---
 
-<section class="relative isolate overflow-hidden pb-10 pt-36 sm:pt-44">
-  <div class="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_60%_70%_at_75%_0%,rgb(34_84_128/0.45),transparent_70%)]"></div>
+<section class="pb-10 pt-32 sm:pt-40">
   <div class="container-x">
-    <p class="eyebrow flex items-center gap-3" data-reveal><span class="h-px w-8 bg-accent/70"></span>{eyebrow}</p>
-    <h1 class="display-xl chrome-text mt-5 max-w-5xl text-[clamp(2.4rem,6.4vw,5.4rem)]" data-reveal set:html={title} />
-    {subtitle && <p class="mt-6 max-w-2xl text-lg leading-relaxed text-fog-300" data-reveal>{subtitle}</p>}
+    <p class="eyebrow" data-reveal>{eyebrow}</p>
+    <h1 class="display-xl mt-4 max-w-4xl text-white" data-reveal set:html={title} />
+    {subtitle && <p class="mt-6 max-w-2xl text-lg leading-[1.6] text-fog-300" data-reveal>{subtitle}</p>}
     <slot />
   </div>
 </section>

@@ -1,37 +1,50 @@
 ---
+/**
+ * Home: a short front door. Each section is a summary that points to the page
+ * that covers it in full (packages → /services, area → /service-area, work →
+ * /gallery), so nothing here repeats another page.
+ */
+import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Marquee from '../components/Marquee.astro';
-import Pricing from '../components/Pricing.astro';
-import AddOns from '../components/AddOns.astro';
-import Process from '../components/Process.astro';
-import WhyUs from '../components/WhyUs.astro';
-import WorkShowcase from '../components/WorkShowcase.astro';
+import HomePackages from '../components/HomePackages.astro';
+import HomeArea from '../components/HomeArea.astro';
+import HomeStart from '../components/HomeStart.astro';
 import Reviews from '../components/Reviews.astro';
-import ServiceArea from '../components/ServiceArea.astro';
-import Faq from '../components/Faq.astro';
-import CtaBand from '../components/CtaBand.astro';
-import { faqs } from '../data/faqs';
-import { faqSchema } from '../lib/schema';
+import SectionHeading from '../components/SectionHeading.astro';
+import Icon from '../components/Icon.astro';
 import { business } from '../data/business';
 import { lowestPrice } from '../data/services';
+import { photos, hasWork } from '../lib/gallery';
 ---
 
 <Base
   rawTitle
   title={`Auto Detailing in Ogden, UT | ${business.name}`}
   description={`Ogden’s trusted auto detailing. Interior & exterior packages from $${lowestPrice} with upfront pricing by vehicle size, mobile or drop-off. Book online in a minute.`}
-  schema={[faqSchema(faqs)]}
 >
   <Hero />
-  <Marquee />
-  <Pricing />
-  <AddOns />
-  <Process />
-  <WhyUs />
-  <WorkShowcase />
+  <HomePackages />
+  <HomeArea />
+
+  {hasWork && photos.length > 0 && (
+    <section class="section">
+      <div class="container-x">
+        <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
+          <SectionHeading eyebrow="Our work" title="Recent details" />
+          <a href="/gallery" class="btn-ghost shrink-0" data-reveal>See all our work <Icon name="arrow" size={16} /></a>
+        </div>
+        <div class="mt-12 grid gap-4 sm:grid-cols-3">
+          {photos.slice(0, 3).map((p, i) => (
+            <figure class="overflow-hidden rounded-2xl border border-white/[0.08]" data-reveal style={`--reveal-delay:${i * 50}ms`}>
+              <Image src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 640px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover" />
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
   <Reviews />
-  <ServiceArea />
-  <Faq items={faqs.slice(0, 6)} />
-  <CtaBand />
+  <HomeStart />
 </Base>

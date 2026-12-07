@@ -1,31 +1,25 @@
 ---
 /**
- * Placeholder wordmark. TODO: swap for Anderson's real logo (SVG preferred)
- * once we have the file. Keep the <a> wrapper + aria-label.
+ * Placeholder wordmark: a flat "A" with a bead-line swoosh, plus the name.
+ * TODO: swap for Anderson's real logo (SVG preferred) once we have the file.
+ * Keep the <a> wrapper + aria-label.
  */
 interface Props { class?: string; compact?: boolean }
 const { class: className = '', compact = false } = Astro.props;
 ---
 
-<a href="/" aria-label="Anderson Auto Detailing — home" class:list={['group inline-flex items-center gap-3', className]}>
-  <span class="relative grid size-10 place-items-center overflow-hidden rounded-xl border border-white/15 bg-gradient-to-b from-ink-700 to-ink-900 shadow-[inset_0_1px_0_rgb(255_255_255/0.18)]">
+<a href="/" aria-label="Anderson Auto Detailing — home" class:list={['inline-flex items-center gap-3', className]}>
+  <span class="grid size-9 place-items-center rounded-lg border border-white/10 bg-ink-800">
     <svg viewBox="0 0 32 32" class="size-6" aria-hidden="true">
-      <defs>
-        <linearGradient id="lg-a" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffffff" />
-          <stop offset="1" stop-color="#9fb0c4" />
-        </linearGradient>
-      </defs>
-      <path d="M5 27 14.2 5h3.6L27 27h-4.6l-2-5.2h-8.8l-2 5.2z" fill="url(#lg-a)" />
-      <path d="M13.2 17.8h5.6L16 10.4z" fill="#0b0d11" />
+      <path d="M5 27 14.2 5h3.6L27 27h-4.6l-2-5.2h-8.8l-2 5.2z" fill="var(--color-white)" />
+      <path d="M13.2 17.8h5.6L16 10.4z" fill="var(--color-ink-800)" />
       <path d="M3 21.5c8-3.2 17-3.6 26-1" stroke="var(--color-accent)" stroke-width="2.2" fill="none" stroke-linecap="round" />
     </svg>
-    <span class="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
   </span>
   {!compact && (
     <span class="leading-none">
-      <span class="block font-display text-[1.05rem] font-extrabold tracking-[0.02em] uppercase" style="font-stretch:125%">Anderson</span>
-      <span class="mt-1 block text-[0.62rem] font-semibold tracking-[0.32em] text-fog-400 uppercase">Auto Detailing</span>
+      <span class="block font-display text-[17px] font-semibold text-white" style="font-stretch:110%">Anderson</span>
+      <span class="mt-1 block text-xs text-fog-400">Auto Detailing</span>
     </span>
   )}
 </a>
