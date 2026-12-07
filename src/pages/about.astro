@@ -7,6 +7,10 @@ import CtaBand from '../components/CtaBand.astro';
 import { business } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
 import heroImage from '../assets/hero/wasatch-dawn-truck.png';
+import { photos } from '../lib/gallery';
+
+// A real job from the gallery: the first exterior shot taken in Ogden, else the first exterior.
+const local = photos.find((p) => p.category === 'exterior' && /ogden/i.test(p.key)) ?? photos.find((p) => p.category === 'exterior');
 ---
 
 <Base
@@ -20,11 +24,16 @@ import heroImage from '../assets/hero/wasatch-dawn-truck.png';
       <div class="space-y-6 text-lg leading-relaxed text-fog-300 lg:col-span-7">
         {business.about.story.map((p) => <p data-reveal>{p}</p>)}
       </div>
-      <!-- TODO: replace with a real photo of the owner / rig (src/assets). People book people. -->
       <div class="lg:col-span-5" data-reveal>
         <figure class="overflow-hidden rounded-2xl border border-white/[0.08] bg-ink-900">
-          <Image src={heroImage} alt="A freshly detailed black pickup at sunrise, water beading on the hood, the Wasatch reflected in the paint" widths={[480, 800]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/5] w-full object-cover object-[78%_50%]" />
-          <figcaption class="border-t border-white/[0.08] px-5 py-4 text-sm text-fog-400">Locally run in {business.address.city}, Utah</figcaption>
+          {local ? (
+            <Image src={local.src} alt={local.alt} widths={[480, local.src.width]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/3] w-full object-cover" />
+          ) : (
+            <Image src={heroImage} alt="A freshly detailed black pickup at sunrise, water beading on the hood, the Wasatch reflected in the paint" widths={[480, 800]} sizes="(min-width: 1024px) 40vw, 100vw" class="aspect-[4/3] w-full object-cover object-[78%_50%]" />
+          )}
+          <figcaption class="border-t border-white/[0.08] px-5 py-4 text-sm text-fog-400">
+            {local ? <><span class="text-white">{local.vehicle}</span> · {local.work ?? 'A recent detail'}</> : <>Locally run in {business.address.city}, Utah</>}
+          </figcaption>
         </figure>
       </div>
     </div>

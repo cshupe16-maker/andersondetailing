@@ -4,8 +4,8 @@
  * that covers it in full (packages → /services, area → /service-area, work →
  * /gallery), so nothing here repeats another page.
  */
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import PhotoCard from '../components/PhotoCard.astro';
 import Hero from '../components/Hero.astro';
 import HomePackages from '../components/HomePackages.astro';
 import HomeArea from '../components/HomeArea.astro';
@@ -15,7 +15,7 @@ import SectionHeading from '../components/SectionHeading.astro';
 import Icon from '../components/Icon.astro';
 import { business } from '../data/business';
 import { lowestPrice } from '../data/services';
-import { photos, hasWork } from '../lib/gallery';
+import { photos } from '../lib/gallery';
 ---
 
 <Base
@@ -27,19 +27,17 @@ import { photos, hasWork } from '../lib/gallery';
   <HomePackages />
   <HomeArea />
 
-  {hasWork && photos.length > 0 && (
-    <section class="section">
+  {photos.length >= 3 && (
+    <section class="section !pt-0">
       <div class="container-x">
         <div class="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <SectionHeading eyebrow="Our work" title="Recent details" />
-          <a href="/gallery" class="btn-ghost shrink-0" data-reveal>See all our work <Icon name="arrow" size={16} /></a>
+          <a href="/gallery" class="btn-ghost shrink-0" data-reveal>See all {photos.length} photos <Icon name="arrow" size={16} /></a>
         </div>
-        <div class="mt-12 grid gap-4 sm:grid-cols-3">
-          {photos.slice(0, 3).map((p, i) => (
-            <figure class="overflow-hidden rounded-2xl border border-white/[0.08]" data-reveal style={`--reveal-delay:${i * 50}ms`}>
-              <Image src={p.src} alt={p.alt} widths={[400, 700]} sizes="(min-width: 640px) 33vw, 100vw" class="aspect-[4/3] w-full object-cover" />
-            </figure>
-          ))}
+        <div class="mt-12 grid gap-x-4 gap-y-8 sm:grid-cols-2 lg:grid-cols-3" data-reveal>
+          <PhotoCard photo={photos[0]} fill sizes="(min-width: 1024px) 66vw, 100vw" class="sm:col-span-2 lg:row-span-2" />
+          <PhotoCard photo={photos[1]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
+          <PhotoCard photo={photos[2]} sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw" />
         </div>
       </div>
     </section>

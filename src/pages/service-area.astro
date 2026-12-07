@@ -14,7 +14,7 @@ import { breadcrumbSchema } from '../lib/schema';
 >
   <PageHero
     eyebrow="Service area"
-    title={`Detailing across<br/>${business.counties.join(' and ')}`}
+    title={`Detailing across<br/>${business.counties.map((c) => c.replace(/ County$/, '')).join(' and ')} counties`}
     subtitle={`Based in ${business.address.city}. Book mobile service at your home or work, or drop your vehicle off. Same upfront pricing everywhere we go.`}
   />
   <ServiceArea />
