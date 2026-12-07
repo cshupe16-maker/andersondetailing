@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
@@ -19,7 +20,7 @@ const cards: Card[] = [
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
   <PageHero eyebrow="Contact" title="Let’s talk<br/>about your ride." subtitle="The fastest way to get on the schedule is to book online. Prefer a human? Reach out any way you like.">
-    <a href="/book" class="btn-primary mt-10 !px-8 !py-4" data-track="cta_book_contact"><Icon name="calendar" size={19} />Book Your Detail</a>
+    <div class="mt-10 flex flex-col gap-3 sm:flex-row"><a href={bookHref()} class="btn-primary !px-8 !py-4" data-track="cta_book_contact"><Icon name="calendar" size={19} />Book Your Detail</a><a href="/quote" class="btn-ghost !px-8 !py-4"><Icon name="camera" size={18} />Get a photo quote</a></div>
   </PageHero>
   <section class="section !pt-8">
     <div class="container-x grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

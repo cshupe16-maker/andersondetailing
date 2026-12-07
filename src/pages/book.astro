@@ -1,33 +1,120 @@
 ---
+/**
+ * /book — booking happens in Square Appointments.
+ *   • square.embedSrc set   → Square's booking widget embedded right here
+ *   • square.bookingUrl set → package cards linking out to Square's booking site
+ *   • neither yet           → text/call to book + photo quote
+ */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import BookingForm from '../components/BookingForm.astro';
 import Icon from '../components/Icon.astro';
-import { business } from '../data/business';
-import { lowestPrice } from '../data/services';
+import { business, telHref, smsHref } from '../data/business';
+import { packages, lowestPrice, depositPolicy } from '../data/services';
+import { bookHref } from '../lib/booking';
 import { breadcrumbSchema } from '../lib/schema';
+
+const sq = business.square;
+const mode: 'embed' | 'link' | 'manual' = sq.embedSrc ? 'embed' : sq.bookingUrl ? 'link' : 'manual';
+
+const subtitle = {
+  embed: 'Pick your service and a time that works. Takes about a minute, and you’ll get a confirmation by text and email.',
+  link: 'Pick your package, then choose a time on our secure scheduler. You’ll get a confirmation by text and email.',
+  manual: 'Text or call and we’ll get you on the calendar, usually within the hour. Not sure what you need? Send photos for a quote.',
+}[mode];
 ---
 
 <Base
   title="Book Your Detail Online"
-  description={`Book auto detailing in Ogden, Utah online in about a minute. Upfront pricing by vehicle size from $${lowestPrice}, add-ons, mobile or drop-off.`}
-  hideActionBar
+  description={`Book auto detailing in Ogden, Utah online. Upfront pricing by vehicle size from $${lowestPrice}, add-ons, mobile or drop-off service.`}
+  hideActionBar={mode === 'embed'}
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Book', path: '/book' }])]}
 >
-  <PageHero
-    eyebrow="Book online"
-    title="Book Your Detail"
-    subtitle="Pick your vehicle size and package, add any extras, and choose a time. Takes about a minute."
-  >
+  <PageHero eyebrow="Book online" title="Book Your Detail" subtitle={subtitle}>
     <ul class="mt-8 flex flex-wrap gap-x-8 gap-y-2 text-sm font-semibold text-fog-200" data-reveal>
       {business.trustPoints.map((t) => (
         <li class="flex items-center gap-2"><Icon name="checkCircle" size={17} class="text-accent" />{t}</li>
       ))}
     </ul>
   </PageHero>
-  <section class="pb-32 pt-6">
-    <div class="container-x">
-      <BookingForm />
+
+  <section class="pb-28 pt-6">
+    <div class="container-x grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+      <div>
+        {mode === 'embed' && (
+          <div class="card overflow-hidden bg-white p-2 sm:p-4">
+            <script is:inline src={sq.embedSrc}></script>
+          </div>
+        )}
+
+        {mode === 'link' && (
+          <div class="grid gap-5 md:grid-cols-3">
+            {packages.map((p) => (
+              <article class:list={['card flex flex-col p-6', p.badge && 'border-accent/40 !bg-ink-850']} data-reveal>
+                <div class="flex items-center justify-between gap-3">
+                  <span class="grid size-11 place-items-center rounded-2xl border border-white/10 bg-white/[0.04] text-accent">
+                    <Icon name={p.icon} size={20} />
+                  </span>
+                  {p.badge && <span class="rounded-full bg-accent px-3 py-1 text-[0.65rem] font-bold tracking-[0.16em] text-accent-ink uppercase">{p.badge}</span>}
+                </div>
+                <h2 class="mt-5 font-display text-xl font-extrabold text-white uppercase" style="font-stretch:118%">{p.name}</h2>
+                <p class="mt-1 text-sm text-fog-300">From <strong class="text-white">${p.prices.sedan}</strong> · {p.time}</p>
+                <p class="mt-3 text-sm leading-relaxed text-fog-400">{p.tagline}</p>
+                <div class="mt-auto pt-6">
+                  <a href={bookHref(p.slug)} class:list={['w-full', p.badge ? 'btn-primary' : 'btn-ghost']} data-track={`book_${p.slug}`}>
+                    Choose a time<Icon name="arrowUpRight" size={17} />
+                  </a>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+
+        {mode === 'manual' && (
+          <div class="grid gap-5 sm:grid-cols-2">
+            {business.acceptsTexts && (
+              <a href={smsHref} class="card group p-7 transition hover:-translate-y-0.5 hover:border-accent/40" data-track="book_text">
+                <Icon name="message" size={26} class="text-accent" />
+                <h2 class="mt-5 font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%">Text to book</h2>
+                <p class="mt-2 text-sm leading-relaxed text-fog-300">Send your vehicle, package and a day that works. We’ll text back with open times.</p>
+                <p class="mt-5 font-semibold text-accent">{business.phone}</p>
+              </a>
+            )}
+            <a href={telHref} class="card group p-7 transition hover:-translate-y-0.5 hover:border-accent/40" data-track="book_call">
+              <Icon name="phone" size={26} class="text-accent" />
+              <h2 class="mt-5 font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%">Call us</h2>
+              <p class="mt-2 text-sm leading-relaxed text-fog-300">{business.hoursNote}</p>
+              <p class="mt-5 font-semibold text-accent">{business.phone}</p>
+            </a>
+          </div>
+        )}
+
+        <div class="card mt-6 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-semibold text-white">Not sure which package fits?</p>
+            <p class="mt-1 text-sm text-fog-300">Send a few photos and we’ll text you a confirmed price, usually the same day.</p>
+          </div>
+          <a href="/quote" class="btn-ghost shrink-0" data-track="cta_quote_book"><Icon name="camera" size={18} />Get a photo quote</a>
+        </div>
+      </div>
+
+      <aside class="card p-6 lg:sticky lg:top-28">
+        <p class="eyebrow flex items-center gap-2"><Icon name="shield" size={15} />Deposit &amp; policy</p>
+        <p class="mt-4 text-sm leading-relaxed text-fog-300">
+          A small deposit holds your spot{mode === 'manual' ? '' : ', taken securely through Square when you book'}:
+        </p>
+        <ul class="mt-3 space-y-1.5 text-sm">
+          {packages.map((p) => (
+            <li class="flex justify-between gap-4"><span class="text-fog-300">{p.name}</span><span class="font-semibold text-white">${p.deposit}</span></li>
+          ))}
+        </ul>
+        <div class="my-5 h-px bg-white/[0.08]"></div>
+        <ul class="space-y-2.5 text-sm text-fog-300">
+          {depositPolicy.summary.map((line) => (
+            <li class="flex gap-2.5"><Icon name="check" size={16} class="mt-0.5 shrink-0 text-accent" /><span>{line}</span></li>
+          ))}
+        </ul>
+        <a href="/terms" class="mt-5 inline-block text-xs text-fog-400 underline underline-offset-4 hover:text-white">Full booking policy</a>
+      </aside>
     </div>
   </section>
 </Base>

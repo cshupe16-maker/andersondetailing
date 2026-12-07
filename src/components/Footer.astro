@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { business, hoursSummary, telHref, smsHref } from '../data/business';
@@ -44,7 +45,8 @@ const year = new Date().getFullYear();
       <div class="md:col-span-2">
         <h2 class="eyebrow !text-fog-400">Company</h2>
         <ul class="mt-5 space-y-3 text-sm">
-          <li><a href="/book" class="text-fog-200 hover:text-white">Book Your Detail</a></li>
+          <li><a href={bookHref()} class="text-fog-200 hover:text-white">Book Your Detail</a></li>
+          <li><a href="/quote" class="text-fog-200 hover:text-white">Photo Quote</a></li>
           <li><a href="/gallery" class="text-fog-200 hover:text-white">Our Work</a></li>
           <li><a href="/service-area" class="text-fog-200 hover:text-white">Service Area</a></li>
           <li><a href="/about" class="text-fog-200 hover:text-white">About</a></li>

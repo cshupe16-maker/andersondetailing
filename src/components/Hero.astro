@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
 import { business, telHref } from '../data/business';
 import { packageBySlug } from '../data/services';
@@ -56,7 +57,7 @@ const beads = Array.from({ length: 70 }, () => {
         {business.hero.subheadline}
       </p>
       <div class="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center" data-reveal style="--reveal-delay:240ms">
-        <a href="/book" class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_hero">
+        <a href={bookHref()} class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_hero">
           <Icon name="calendar" size={19} />
           {business.hero.cta}
         </a>
@@ -65,9 +66,14 @@ const beads = Array.from({ length: 70 }, () => {
           <Icon name="arrow" size={18} />
         </a>
       </div>
-      <a href={telHref} class="mt-6 inline-flex items-center gap-2 text-sm text-fog-400 transition hover:text-white" data-reveal style="--reveal-delay:300ms">
-        <Icon name="phone" size={15} /> Prefer to talk? Call or text <span class="font-semibold text-fog-200">{business.phone}</span>
-      </a>
+      <p class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-fog-400" data-reveal style="--reveal-delay:300ms">
+        <a href="/quote" class="inline-flex items-center gap-2 transition hover:text-white" data-track="cta_quote_hero">
+          <Icon name="camera" size={15} /> Not sure? <span class="font-semibold text-fog-200 underline underline-offset-4">Get a photo quote</span>
+        </a>
+        <a href={telHref} class="inline-flex items-center gap-2 transition hover:text-white">
+          <Icon name="phone" size={15} /> Call or text <span class="font-semibold text-fog-200">{business.phone}</span>
+        </a>
+      </p>
     </div>
 
     <!-- Featured package card -->
@@ -89,7 +95,7 @@ const beads = Array.from({ length: 70 }, () => {
             <li class="flex gap-2.5"><Icon name="check" size={17} class="mt-0.5 shrink-0 text-accent" />{item}</li>
           ))}
         </ul>
-        <a href={`/book?package=${featured.slug}`} class="btn-primary mt-7 w-full" data-track="cta_book_herocard">
+        <a href={bookHref(featured.slug)} class="btn-primary mt-7 w-full" data-track="cta_book_herocard">
           {featured.cta}
         </a>
       </div>

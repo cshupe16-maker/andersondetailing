@@ -1,23 +1,26 @@
 /**
- * POST /api/book — Cloudflare Pages Function.
+ * POST /api/quote — Cloudflare Pages Function (photo quote tool).
  *
- * Receives the booking form, re-checks the price on the server, then:
- *   1. Emails the booking (with photos attached) to Anderson   (Resend)
- *   2. Emails the customer a confirmation                      (Resend)
- *   3. Posts a row to the job-tracking sheet                   (LEADS_WEBHOOK_URL, Google Apps Script)
- *   4. Returns the deposit payment link for the chosen package
+ * Booking itself happens in Square Appointments. This endpoint handles photo
+ * quote requests from customers who aren't sure what they need. It re-checks
+ * the estimate on the server, then:
+ *   1. Emails the request (with photos attached) to Anderson    (Resend)
+ *   2. Emails the customer a confirmation + Square booking link (Resend)
+ *   3. Posts a row to the job-tracking sheet                    (LEADS_WEBHOOK_URL, Google Apps Script)
  *
  * Environment variables (Cloudflare Pages → Settings → Variables and Secrets):
  *   RESEND_API_KEY        secret   API key from resend.com (domain andersondetail.com verified there)
- *   BOOKING_TO_EMAIL      text     where new bookings go, e.g. owner's Gmail (comma-separate several)
- *   BOOKING_FROM_EMAIL    text     e.g. "Anderson Auto Detailing <bookings@andersondetail.com>"
+ *   BOOKING_TO_EMAIL      text     where quote requests go, e.g. owner's Gmail (comma-separate several)
+ *   BOOKING_FROM_EMAIL    text     e.g. "Anderson Auto Detailing <quotes@andersondetail.com>"
  *   LEADS_WEBHOOK_URL     secret   Google Apps Script web-app URL (see docs/google-setup.md)
  *   TURNSTILE_SECRET_KEY  secret   optional, Cloudflare Turnstile spam protection
  *
- * At least one of (RESEND_API_KEY + BOOKING_TO_EMAIL) or LEADS_WEBHOOK_URL must
- * be set, otherwise the endpoint refuses bookings so none are silently lost.
+ * At least one of (RESEND_API_KEY + BOOKING_TO_EMAIL + BOOKING_FROM_EMAIL) or
+ * LEADS_WEBHOOK_URL must be set, otherwise the endpoint refuses requests so
+ * none are silently lost.
  */
 import { business } from '../../src/data/business';
+import { bookHref, isExternal } from '../../src/lib/booking';
 import { priceFor, packageBySlug, vehicleSizes, addOns, type VehicleSize } from '../../src/data/services';
 
 interface Env {
@@ -49,12 +52,12 @@ const esc = (s: string) =>
 
 const str = (fd: FormData, key: string, max = 500) => String(fd.get(key) ?? '').trim().slice(0, max);
 
-function bookingId() {
+function quoteId() {
   const d = new Date();
   const ymd = `${d.getUTCFullYear() % 100}${String(d.getUTCMonth() + 1).padStart(2, '0')}${String(d.getUTCDate()).padStart(2, '0')}`;
   const rand = crypto.getRandomValues(new Uint8Array(3));
   const code = Array.from(rand, (b) => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b % 32]).join('');
-  return `AAD-${ymd}-${code}`;
+  return `Q-${ymd}-${code}`;
 }
 
 function toBase64(buf: ArrayBuffer) {
@@ -89,7 +92,7 @@ async function sendEmail(env: Env, payload: Record<string, unknown>) {
 export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<Response> {
   const emailReady = Boolean(env.RESEND_API_KEY && env.BOOKING_TO_EMAIL && env.BOOKING_FROM_EMAIL);
   if (!emailReady && !env.LEADS_WEBHOOK_URL) {
-    return json({ ok: false, error: 'Online booking isn’t switched on yet.' }, 503);
+    return json({ ok: false, error: 'Photo quotes aren’t switched on yet.' }, 503);
   }
 
   let fd: FormData;
@@ -102,7 +105,7 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
   // ── Spam checks: honeypot, fill time, optional Turnstile ──
   const startedAt = Number(fd.get('started_at') || 0);
   if (str(fd, 'company') || (startedAt && Date.now() - startedAt < MIN_FILL_MS)) {
-    return json({ ok: true, id: 'AAD-OK', total: 0 }); // look successful to bots
+    return json({ ok: true, id: 'Q-OK', total: 0 }); // look successful to bots
   }
   if (env.TURNSTILE_SECRET_KEY) {
     const ok = await verifyTurnstile(
@@ -114,7 +117,8 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
   }
 
   // ── Validate ──
-  const pkg = packageBySlug(str(fd, 'package'));
+  const pkgSlug = str(fd, 'package');
+  const pkg = packageBySlug(pkgSlug); // undefined + 'unsure' = "recommend one for me"
   const size = str(fd, 'size') as VehicleSize;
   const sizeInfo = vehicleSizes.find((v) => v.id === size);
   const mode = str(fd, 'mode') === 'dropoff' ? 'dropoff' : 'mobile';
@@ -127,22 +131,22 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
   const city = str(fd, 'city', 60);
 
   const problems: string[] = [];
-  if (!pkg) problems.push('package');
+  if (!pkg && pkgSlug !== 'unsure') problems.push('package');
   if (!sizeInfo) problems.push('vehicle size');
   if (name.length < 2) problems.push('name');
   if (phone.replace(/\D/g, '').length < 10) problems.push('phone number');
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) problems.push('email');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push('date');
-  if (!business.timeWindows.includes(window as (typeof business.timeWindows)[number])) problems.push('time');
-  if (mode === 'mobile' && (!address || !city)) problems.push('service address');
-  if (str(fd, 'policy') !== 'agreed') problems.push('policy agreement');
-  if (problems.length || !pkg || !sizeInfo) {
+  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) problems.push('date');
+  if (window && !business.timeWindows.includes(window as (typeof business.timeWindows)[number])) problems.push('time');
+  if (mode === 'mobile' && !city) problems.push('city');
+  if (problems.length || !sizeInfo) {
     return json({ ok: false, error: `Please check your ${problems.join(', ')}.` }, 422);
   }
 
   const addOnIds = fd.getAll('addons').map(String).filter((id) => addOns.some((a) => a.id === id));
-  const price = priceFor({ packageSlug: pkg.slug, size, addOnIds })!;
-  const id = bookingId();
+  const pickedAddOns = addOns.filter((a) => addOnIds.includes(a.id));
+  const price = pkg ? priceFor({ packageSlug: pkg.slug, size, addOnIds }) : null;
+  const id = quoteId();
   const smsConsent = str(fd, 'sms_consent') === 'yes';
   const vehicle = str(fd, 'vehicle', 80);
   const notes = str(fd, 'notes', 1500);
@@ -166,18 +170,25 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
     })),
   );
 
-  const when = `${prettyDate(date)} · ${window}`;
-  const totalLabel = `$${price.total}${price.quotedOnArrival ? ' + pet hair time' : ''}`;
-  const location = mode === 'mobile' ? `Mobile — ${address}, ${city}` : 'Drop-off';
+  const when = date ? `${prettyDate(date)}${window ? ` · ${window}` : ''}` : window || 'Flexible';
+  const totalLabel = price ? `$${price.total}${price.quotedOnArrival ? ' + pet hair time' : ''}` : 'To recommend';
+  const location = mode === 'mobile' ? `Mobile — ${[address, city].filter(Boolean).join(', ')}` : 'Drop-off';
+  const packageLabel = pkg && price ? `${pkg.name} — $${price.base}` : 'Not sure — wants a recommendation';
+  const addOnLabel = price
+    ? price.lines.map((l) => `${l.name} (${l.price === null ? l.label : `$${l.price}`})`).join(', ')
+    : pickedAddOns.map((a) => `${a.name} (${a.priceLabel})`).join(', ');
+
+  // Square booking link to send back to the customer.
+  const bookLink = bookHref(pkg?.slug);
+  const bookUrl = isExternal(bookLink) ? bookLink : `${business.url}${bookLink}`;
 
   const rows: [string, string][] = [
-    ['Booking', id],
-    ['Package', `${pkg.name} — $${price.base}`],
+    ['Quote', id],
+    ['Package', packageLabel],
     ['Vehicle', `${sizeInfo.name}${vehicle ? ` · ${vehicle}` : ''}`],
-    ['Add-ons', price.lines.map((l) => `${l.name} (${l.price === null ? l.label : `$${l.price}`})`).join(', ') || 'None'],
+    ['Add-ons', addOnLabel || 'None'],
     ['Estimated total', totalLabel],
-    ['Deposit', `$${pkg.deposit}`],
-    ['Requested', when],
+    ['Wants it done', when],
     ['Location', location],
     ['Customer', name],
     ['Phone', phone],
@@ -197,18 +208,6 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
       )
       .join('')}</table>`;
 
-  // ── Deposit link (Stripe/Square Payment Link per package) ──
-  let depositUrl = '';
-  const baseLink = business.depositLinks[pkg.slug];
-  if (baseLink) {
-    const u = new URL(baseLink);
-    if (u.hostname.endsWith('stripe.com')) {
-      u.searchParams.set('prefilled_email', email);
-      u.searchParams.set('client_reference_id', id);
-    }
-    depositUrl = u.toString();
-  }
-
   // ── Deliver: owner email (must succeed if configured), customer email + sheet (best effort) ──
   try {
     if (emailReady) {
@@ -216,16 +215,16 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
         from: env.BOOKING_FROM_EMAIL,
         to: env.BOOKING_TO_EMAIL!.split(',').map((s) => s.trim()),
         reply_to: email,
-        subject: `New booking: ${pkg.name} · ${sizeInfo.short} · ${prettyDate(date)} — ${name}`,
-        html: `<h2 style="font-family:sans-serif">New booking request ${esc(id)}</h2>${table(rows)}
-          <p style="font:13px sans-serif;color:#667">Booked through andersondetail.com (Tetherix booking system).</p>`,
+        subject: `Photo quote: ${pkg?.name ?? 'Recommend a package'} · ${sizeInfo.short} · ${photos.length} photo${photos.length === 1 ? '' : 's'} — ${name}`,
+        html: `<h2 style="font-family:sans-serif">New photo quote request ${esc(id)}</h2>${table(rows)}
+          <p style="font:13px sans-serif;color:#667">Text or reply with a confirmed price and this booking link: ${esc(bookUrl)}<br/>Sent from the andersondetail.com photo quote tool.</p>`,
         attachments,
       });
     }
   } catch (err) {
     console.error('owner email failed', err);
     if (!env.LEADS_WEBHOOK_URL) {
-      return json({ ok: false, error: 'We couldn’t send your booking just now.' }, 502);
+      return json({ ok: false, error: 'We couldn’t send your quote request just now.' }, 502);
     }
   }
 
@@ -236,18 +235,17 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
         from: env.BOOKING_FROM_EMAIL,
         to: [email],
         reply_to: business.email,
-        subject: `We got your booking request — ${business.name}`,
+        subject: `We got your quote request — ${business.name}`,
         html: `<div style="font:15px/1.6 -apple-system,Segoe UI,Roboto,sans-serif;color:#111">
           <p>Hi ${esc(name.split(' ')[0])},</p>
-          <p>Thanks for booking with ${esc(business.name)}! We’ll text or call you shortly to confirm your exact time.</p>
+          <p>Thanks for sending your vehicle details to ${esc(business.name)}! We’ll look over your ${photos.length ? 'photos' : 'request'} and text you a confirmed price, usually the same day.</p>
           ${table([
-            ['Package', `${pkg.name} (${sizeInfo.name})`],
-            ['Requested', when],
-            ['Estimated total', totalLabel],
-            ['Deposit', `$${pkg.deposit} (credited to your final bill)`],
+            ['Package', pkg ? `${pkg.name} (${sizeInfo.name})` : `We’ll recommend one (${sizeInfo.name})`],
+            ['Estimate', totalLabel],
+            ['Wants it done', when],
           ])}
-          ${depositUrl ? `<p><a href="${esc(depositUrl)}" style="display:inline-block;background:#12a8f0;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Pay $${pkg.deposit} deposit</a></p>` : ''}
-          <p style="font-size:13px;color:#667">Reschedule 24+ hours ahead and your deposit rolls over at no charge. Questions? Reply to this email or call ${esc(business.phone)}.</p>
+          <p><a href="${esc(bookUrl)}" style="display:inline-block;background:#12a8f0;color:#fff;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:600">Ready now? Book your detail</a></p>
+          <p style="font-size:13px;color:#667">Questions? Reply to this email or call ${esc(business.phone)}.</p>
         </div>`,
       }).catch((err) => console.error('customer email failed', err)),
     );
@@ -256,19 +254,19 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
     const row = {
       id,
       createdAt: new Date().toISOString(),
-      status: 'Requested',
-      package: pkg.name,
+      type: 'Photo quote',
+      status: 'Quote requested',
+      package: pkg?.name ?? 'Recommend',
       size: sizeInfo.name,
       vehicle,
-      addOns: price.lines.map((l) => l.name).join(', '),
-      basePrice: price.base,
-      estimatedTotal: price.total,
-      petHairQuoted: price.quotedOnArrival,
-      deposit: pkg.deposit,
+      addOns: pickedAddOns.map((a) => a.name).join(', '),
+      basePrice: price?.base ?? '',
+      estimatedTotal: price?.total ?? '',
+      petHairQuoted: price?.quotedOnArrival ?? addOnIds.includes('pet-hair'),
       date,
       window,
       mode,
-      address: mode === 'mobile' ? `${address}, ${city}` : '',
+      address: mode === 'mobile' ? [address, city].filter(Boolean).join(', ') : '',
       name,
       phone,
       email,
@@ -292,20 +290,20 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
     );
     // If email isn't set up, the sheet is the only record: it must succeed.
     if (emailReady) background.push(post);
-    else if (!(await post)) return json({ ok: false, error: 'We couldn’t save your booking just now.' }, 502);
+    else if (!(await post)) return json({ ok: false, error: 'We couldn’t save your quote request just now.' }, 502);
   }
   waitUntil(Promise.all(background));
 
   return json({
     ok: true,
     id,
-    total: price.total,
+    total: price?.total ?? 0,
     totalLabel,
-    deposit: pkg.deposit,
-    depositUrl,
-    packageName: pkg.name,
+    packageName: pkg?.name ?? 'We’ll recommend one',
     sizeName: sizeInfo.name,
     when,
+    photoCount: photos.length,
+    bookUrl: bookLink,
   });
 }
 

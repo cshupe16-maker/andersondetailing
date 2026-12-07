@@ -16,8 +16,11 @@ export default function redirects() {
         const pick = (key) => src.match(new RegExp(`${key}:\\s*'([^']*)'`))?.[1] ?? '';
 
         const rules = [
-          ['/quote', '/book', 301],
           ['/booking', '/book', 301],
+          ['/estimate', '/quote', 301],
+          ['/photo-quote', '/quote', 301],
+          // Short link for Instagram bio / texts: straight to Square once it's set up.
+          ['/schedule', pick('bookingUrl') || '/book', 302],
           ['/pricing', '/services', 301],
           ['/instagram', pick('instagram'), 302],
           ['/review', pick('reviewUrl'), 302],

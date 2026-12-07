@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { business, telHref } from '../data/business';
@@ -42,7 +43,7 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
         <Icon name="phone" size={16} />
         {business.phone}
       </a>
-      <a href="/book" class="btn-primary hidden !px-5 !py-2.5 text-sm sm:inline-flex" data-track="cta_book_header">
+      <a href={bookHref()} class="btn-primary hidden !px-5 !py-2.5 text-sm sm:inline-flex" data-track="cta_book_header">
         <Icon name="calendar" size={16} />
         Book Your Detail
       </a>
@@ -71,9 +72,10 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
           </li>
         ))}
       </ul>
-      <div class="mt-6 grid grid-cols-2 gap-3">
+      <a href="/quote" class="mt-4 flex items-center gap-3 rounded-2xl border border-white/10 px-4 py-3 text-fog-200"><Icon name="camera" size={18} class="text-accent" />Not sure? Get a photo quote</a>
+      <div class="mt-4 grid grid-cols-2 gap-3">
         <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Call</a>
-        <a href="/book" class="btn-primary"><Icon name="calendar" size={18} />Book</a>
+        <a href={bookHref()} class="btn-primary"><Icon name="calendar" size={18} />Book</a>
       </div>
     </nav>
   </div>

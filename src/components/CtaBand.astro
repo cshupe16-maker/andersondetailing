@@ -1,11 +1,12 @@
 ---
+import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
 import { business, telHref } from '../data/business';
 import { lowestPrice } from '../data/services';
 interface Props { title?: string; subtitle?: string }
 const {
   title = 'Ready for that<br/>new-car feel?',
-  subtitle = `Packages from $${lowestPrice}. Book online in about a minute.`,
+  subtitle = `Packages from $${lowestPrice}. Book online in about a minute, or send photos for a quote.`,
 } = Astro.props;
 ---
 
@@ -17,7 +18,7 @@ const {
       <h2 class="display-xl text-[clamp(2.2rem,6vw,4.8rem)] text-white" set:html={title} />
       <p class="mx-auto mt-6 max-w-xl text-lg text-fog-300">{subtitle}</p>
       <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
-        <a href="/book" class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_band"><Icon name="calendar" size={19} />{business.hero.cta}</a>
+        <a href={bookHref()} class="btn-primary !px-8 !py-4 text-base" data-track="cta_book_band"><Icon name="calendar" size={19} />{business.hero.cta}</a>
         <a href={telHref} class="btn-ghost !px-8 !py-4 text-base"><Icon name="phone" size={18} />{business.phone}</a>
       </div>
     </div>
