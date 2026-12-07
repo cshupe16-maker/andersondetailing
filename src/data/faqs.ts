@@ -21,7 +21,11 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'How do I book and is there a deposit?',
-    a: `Book online in about a minute: pick your vehicle size, package and any add-ons, then choose a preferred time. A deposit holds your spot (${packages.map((p) => `$${p.deposit} for ${p.name}`).join(', ')}) and is credited in full toward your final bill.`,
+    a: `Book online in about a minute: pick your package and vehicle size, then choose an open time on our secure scheduler. A deposit holds your spot (${packages.map((p) => `$${p.deposit} for ${p.name}`).join(', ')}) and is credited in full toward your final bill.`,
+  },
+  {
+    q: 'Can I get a quote from photos first?',
+    a: 'Yes. Use the free photo quote on our website: send a few pictures of your vehicle, tell us what you want done, and we will text you a confirmed price, usually the same day. It is the best option for heavy pet hair, stains or anything you are unsure about.',
   },
   {
     q: 'What if I need to reschedule or cancel?',

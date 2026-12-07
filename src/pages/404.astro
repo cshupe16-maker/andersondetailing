@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import Base from '../layouts/Base.astro';
 import Icon from '../components/Icon.astro';
 ---
@@ -11,7 +12,7 @@ import Icon from '../components/Icon.astro';
       <p class="mx-auto mt-6 max-w-md text-lg text-fog-300">That page doesn’t exist, but your car’s next detail can.</p>
       <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
         <a href="/" class="btn-ghost">Back home</a>
-        <a href="/book" class="btn-primary"><Icon name="calendar" size={18} />Book Your Detail</a>
+        <a href={bookHref()} class="btn-primary"><Icon name="calendar" size={18} />Book Your Detail</a>
       </div>
     </div>
   </section>

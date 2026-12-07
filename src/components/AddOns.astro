@@ -1,4 +1,5 @@
 ---
+import { bookHref } from '../lib/booking';
 import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 import { addOns, packageBySlug } from '../data/services';
@@ -11,7 +12,7 @@ import { addOns, packageBySlug } from '../data/services';
       <div class="grid gap-10 lg:grid-cols-12">
         <div class="lg:col-span-4">
           <SectionHeading size="md" eyebrow="Add-ons" title="Customize Your Clean" subtitle="Target specific problem areas or upgrade your protection." />
-          <a href="/book" class="btn-ghost mt-8" data-track="cta_book_addons">Build your detail <Icon name="arrow" size={18} /></a>
+          <a href={bookHref()} class="btn-ghost mt-8" data-track="cta_book_addons">Book with add-ons <Icon name="arrow" size={18} /></a>
         </div>
         <ul class="grid gap-3 sm:grid-cols-2 lg:col-span-8">
           {addOns.map((a, i) => (

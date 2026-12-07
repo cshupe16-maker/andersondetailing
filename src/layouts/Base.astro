@@ -20,7 +20,7 @@ interface Props {
   /** Extra JSON-LD objects for this page. */
   schema?: object[];
   noindex?: boolean;
-  /** Hide the phone action bar (e.g. on /book, which has its own sticky total). */
+  /** Hide the phone action bar (e.g. on /quote, which has its own sticky total). */
   hideActionBar?: boolean;
 }
 
@@ -39,6 +39,11 @@ const canonicalPath = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index
 const canonical = new URL(canonicalPath, business.url).href;
 const ogImage = new URL(image, business.url).href;
 
+// Search engines stay out until launch day: set PUBLIC_ALLOW_INDEXING=true in
+// Cloudflare Pages (Production) once the real phone number and Square links are in.
+const allowIndexing = import.meta.env.PUBLIC_ALLOW_INDEXING === 'true';
+const robots = noindex || !allowIndexing ? 'noindex, follow' : null;
+
 // Google connections — set these in Cloudflare Pages → Settings → Environment variables.
 const GA_ID = import.meta.env.PUBLIC_GA_ID; // e.g. G-XXXXXXXXXX
 const GSC_TOKEN = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION; // only if not using DNS verification
@@ -56,7 +61,7 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {robots && <meta name="robots" content={robots} />}
 
     <link rel="preload" href={archivoLatin} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
@@ -118,10 +123,10 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
       import { track } from '../lib/analytics';
 
       // Remember where this visitor came from (Google Business Profile, Instagram,
-      // search…) so each booking records its lead source.
+      // search…) so each quote request records its lead source.
       captureAttribution();
 
-      // Conversion events for GA4: calls, texts, CTA clicks.
+      // Conversion events for GA4: calls, texts, Square booking, CTA clicks.
       document.addEventListener('click', (e) => {
         const el = (e.target as HTMLElement).closest<HTMLElement>('a, button');
         if (!el) return;
@@ -129,6 +134,7 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
         if (href.startsWith('tel:')) track('click_to_call', { link_url: href });
         else if (href.startsWith('sms:')) track('click_to_text', { link_url: href });
         else if (href.startsWith('mailto:')) track('click_to_email');
+        else if (/^https:\/\/[^/]*(squareup\.com|square\.site)\//.test(href)) track('begin_booking', { link_url: href });
         if (el.dataset.track) track('cta_click', { cta: el.dataset.track });
       });
 

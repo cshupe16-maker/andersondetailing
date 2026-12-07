@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import QuoteForm from '../components/QuoteForm.astro';
+import Icon from '../components/Icon.astro';
+import { bookHref } from '../lib/booking';
+import { breadcrumbSchema } from '../lib/schema';
+
+const book = bookHref();
+---
+
+<Base
+  title="Free Photo Quote"
+  description="Not sure which detail you need? Send a few photos of your car, truck or SUV and get a confirmed price from Anderson Auto Detailing in Ogden, usually the same day."
+  hideActionBar
+  schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Photo Quote', path: '/quote' }])]}
+>
+  <PageHero
+    eyebrow="Free photo quote"
+    title="Not Sure What You Need?"
+    subtitle="Snap a few photos, tell us about your vehicle, and we’ll text you a confirmed price, usually the same day. No obligation."
+  >
+    <p class="mt-6 text-sm text-fog-300" data-reveal>
+      Already know what you want?
+      <a href={book} class="font-semibold text-accent underline underline-offset-4" data-track="cta_book_from_quote">
+        Book now<Icon name="arrowUpRight" size={14} class="ml-0.5 inline" />
+      </a>
+    </p>
+  </PageHero>
+  <section class="pb-32 pt-6">
+    <div class="container-x">
+      <QuoteForm />
+    </div>
+  </section>
+</Base>

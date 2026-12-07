@@ -34,10 +34,9 @@ export const business = {
   /** Trust bar under the hero. */
   trustPoints: ['100% Satisfaction Guarantee', 'Safe for All Finishes', 'Easy Online Booking'],
 
-  // TODO: real business phone (the one that will be on Google Business Profile).
-  // 555-0100 is a reserved fictional number so nothing rings by accident.
-  phone: '(801) 555-0100',
-  phoneE164: '+18015550100',
+  // Business phone from the Square account. Must match Google Business Profile exactly.
+  phone: '(801) 710-3876',
+  phoneE164: '+18017103876',
   /** Show "Text us" buttons. Turn off if the number can't receive texts. */
   acceptsTexts: true,
 
@@ -126,19 +125,34 @@ export const business = {
 
 
   /**
-   * TODO: Deposit payment links, one per package (amounts live in services.ts).
-   * Stripe → Payment Links (or Square → Payment Links). In Stripe, set
-   * "After payment → redirect to" https://andersondetail.com/thanks?paid=1
-   * When a link is set, the booking confirmation shows a "Pay deposit" button;
-   * otherwise it tells the customer we'll text them a deposit link.
+   * SQUARE APPOINTMENTS — the real booking system (calendar, deposits,
+   * reminders, Google "Book" button). Square Dashboard → Appointments →
+   * Online booking.
    */
-  depositLinks: {
-    'express-refresh': '',
-    'full-detail': '',
-    'showroom-restoration': '',
-  } as Record<string, string>,
+  square: {
+    /**
+     * TODO: Booking site link (Online booking → Booking site → Copy link),
+     * e.g. https://book.squareup.com/appointments/…/services
+     * Once set, every "Book" button on the site goes here.
+     */
+    bookingUrl: '',
+    /**
+     * Optional: Square's booking-widget <script> src, if you want booking
+     * embedded right on andersondetail.com/book instead of linking out.
+     */
+    embedSrc: '',
+    /**
+     * Optional: deep links to each package on the Square booking site (open the
+     * service there and copy the URL), so "Select Full Detail" skips a step.
+     */
+    packageUrls: {
+      'express-refresh': '',
+      'full-detail': '',
+      'showroom-restoration': '',
+    } as Record<string, string>,
+  },
 
-  /** Time windows offered on the booking form. TODO: confirm with Anderson. */
+  /** Preferred-time options on the photo quote form. */
   timeWindows: ['Morning (8–11am)', 'Midday (11am–2pm)', 'Afternoon (2–5pm)'],
 
   about: {

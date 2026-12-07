@@ -1,13 +1,13 @@
 ---
 /**
- * Booking form: Vehicle Size → Package → Add-Ons → Date/Time + Deposit.
- * Posts to /api/book (Cloudflare Pages Function, see functions/api/book.ts).
- * Works as a plain HTML form without JS; JS adds the live total, photo
- * compression, attribution and a smooth hand-off to the deposit step.
+ * Photo quote form: Vehicle Size → Package (or "not sure") → Add-Ons → Photos & details.
+ * Actual booking + deposits happen in Square Appointments; this is for customers
+ * who want a confirmed price first. Posts to /api/quote (functions/api/quote.ts).
+ * JS adds the live estimate, photo compression and lead-source attribution.
  */
 import Icon from './Icon.astro';
 import { business, telHref, smsHref } from '../data/business';
-import { packages, addOns, vehicleSizes, depositPolicy, conditionDisclaimer } from '../data/services';
+import { packages, addOns, vehicleSizes, conditionDisclaimer } from '../data/services';
 
 const turnstileKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 const openDays = [...new Set(business.hours.flatMap((h) => h.days))];
@@ -17,8 +17,8 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
 ---
 
 <form
-  id="booking-form"
-  action="/api/book"
+  id="quote-form"
+  action="/api/quote"
   method="post"
   enctype="multipart/form-data"
   class="grid gap-10 lg:grid-cols-12"
@@ -55,12 +55,12 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       <legend class="sr-only">Choose your package</legend>
       <div class="flex items-center gap-3">
         <span class="step-num"><Icon name="sparkle" size={14} /></span>
-        <h2 class="step-title">Choose your detail</h2>
+        <h2 class="step-title">Which package are you leaning toward?</h2>
       </div>
       <div class="mt-6 grid gap-3">
         {packages.map((p) => (
           <label class="choice flex-row! items-start gap-4 text-left!">
-            <input type="radio" name="package" value={p.slug} checked={p.slug === 'full-detail'} required class="sr-only" />
+            <input type="radio" name="package" value={p.slug} required class="sr-only" />
             <span class="choice-dot mt-1"></span>
             <span class="min-w-0 flex-1">
               <span class="flex flex-wrap items-center gap-2">
@@ -72,10 +72,17 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
             </span>
             <span class="shrink-0 text-right">
               <span class="block font-display text-2xl font-black text-white" style="font-stretch:108%" data-pkg-price={JSON.stringify(p.prices)}>${p.prices.sedan}</span>
-              <span class="text-xs text-fog-400">${p.deposit} deposit</span>
             </span>
           </label>
         ))}
+        <label class="choice flex-row! items-center gap-4 text-left!">
+          <input type="radio" name="package" value="unsure" checked required class="sr-only" />
+          <span class="choice-dot"></span>
+          <span class="flex-1">
+            <span class="block font-semibold text-white">Not sure — recommend one for me</span>
+            <span class="text-sm text-fog-400">We’ll look at your photos and suggest the right package.</span>
+          </span>
+        </label>
       </div>
     </fieldset>
 
@@ -105,16 +112,28 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       <label class="addon mt-3">
         <input type="checkbox" name="no_addons" value="1" class="sr-only" />
         <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
-        <span class="text-sm font-semibold text-fog-200">No add-ons needed — stick with my selected package</span>
+        <span class="text-sm font-semibold text-fog-200">No add-ons needed</span>
       </label>
     </fieldset>
 
     <!-- STEP 3: Notes, time, contact -->
     <fieldset class="card p-6 sm:p-8">
-      <legend class="sr-only">Step 3: Notes and confirmation</legend>
+      <legend class="sr-only">Step 3: Photos and details</legend>
       <div class="flex items-center gap-3">
         <span class="step-num">3</span>
-        <h2 class="step-title">Notes &amp; Confirmation</h2>
+        <h2 class="step-title">Photos &amp; Details</h2>
+      </div>
+
+      <!-- Photo upload: the heart of the quote tool -->
+      <div class="mt-6">
+        <span class="field-label">Add photos <span class="text-fog-400">(the more we see, the more exact your price)</span></span>
+        <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-accent/40 bg-accent/[0.04] px-6 py-9 text-center transition hover:border-accent/70 hover:bg-accent/[0.07]" data-dropzone>
+          <Icon name="camera" size={30} class="text-accent" />
+          <span class="font-semibold text-white">Tap to add photos</span>
+          <span class="text-xs text-fog-400">Seats, carpets, problem spots, outside panels · up to 6</span>
+          <input type="file" name="photos" accept="image/*" multiple class="sr-only" data-photo-input />
+        </label>
+        <ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6" data-photo-list></ul>
       </div>
 
       {bothModes ? (
@@ -140,8 +159,8 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       {business.serviceModes.mobile && (
         <div class="mt-5 grid gap-4 sm:grid-cols-[1fr_200px]" data-mobile-only>
           <label class="block">
-            <span class="field-label">Service address</span>
-            <input type="text" name="address" autocomplete="street-address" maxlength="160" placeholder="Street address" class="field" data-required-if-mobile />
+            <span class="field-label">Service address <span class="text-fog-400">(optional)</span></span>
+            <input type="text" name="address" autocomplete="street-address" maxlength="160" placeholder="Street address" class="field" />
           </label>
           <label class="block">
             <span class="field-label">City</span>
@@ -153,12 +172,13 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
 
       <div class="mt-5 grid gap-4 sm:grid-cols-2">
         <label class="block">
-          <span class="field-label">Preferred date</span>
-          <input type="date" name="date" required class="field" data-date />
+          <span class="field-label">When would you like it done? <span class="text-fog-400">(optional)</span></span>
+          <input type="date" name="date" class="field" data-date />
         </label>
         <label class="block">
-          <span class="field-label">Preferred time</span>
-          <select name="window" required class="field">
+          <span class="field-label">Preferred time <span class="text-fog-400">(optional)</span></span>
+          <select name="window" class="field">
+            <option value="">Any time</option>
             {business.timeWindows.map((w) => <option value={w}>{w}</option>)}
           </select>
         </label>
@@ -168,18 +188,6 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
         <span class="field-label">Anything we should know? <span class="text-fog-400">(Optional)</span></span>
         <textarea name="notes" rows="3" maxlength="1500" placeholder="E.g., specific stains, child car seats, or gate code if mobile..." class="field resize-y"></textarea>
       </label>
-
-      <!-- Photo upload: photo-based quote tool -->
-      <div class="mt-5">
-        <span class="field-label">Add photos <span class="text-fog-400">(Optional — helps us confirm your price)</span></span>
-        <label class="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-white/15 bg-white/[0.02] px-6 py-7 text-center transition hover:border-accent/50 hover:bg-accent/[0.04]" data-dropzone>
-          <Icon name="camera" size={26} class="text-accent" />
-          <span class="text-sm font-semibold text-white">Tap to add photos</span>
-          <span class="text-xs text-fog-400">Interior, exterior, problem spots · up to 6</span>
-          <input type="file" name="photos" accept="image/*" multiple class="sr-only" data-photo-input />
-        </label>
-        <ul class="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-6" data-photo-list></ul>
-      </div>
 
       <div class="mt-8 grid gap-4 sm:grid-cols-2">
         <label class="block sm:col-span-2">
@@ -201,22 +209,9 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
         <input type="checkbox" name="sms_consent" value="yes" class="sr-only" />
         <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
         <span class="text-xs leading-relaxed text-fog-300">
-          Text me appointment confirmations, reminders and follow-ups from {business.name}. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="/terms#sms" class="text-accent underline underline-offset-2">SMS Terms</a> and <a href="/privacy" class="text-accent underline underline-offset-2">Privacy Policy</a>.
+          Text me my quote, appointment reminders and follow-ups from {business.name}. Msg frequency varies. Msg &amp; data rates may apply. Reply STOP to opt out, HELP for help. Consent is not a condition of purchase. See our <a href="/terms#sms" class="text-accent underline underline-offset-2">SMS Terms</a> and <a href="/privacy" class="text-accent underline underline-offset-2">Privacy Policy</a>.
         </span>
       </label>
-
-      <!-- Deposit policy -->
-      <div class="mt-6 rounded-2xl border border-white/10 bg-ink-850 p-5">
-        <p class="flex items-center gap-2 text-sm font-semibold text-white"><Icon name="shield" size={17} class="text-accent" />Booking &amp; Deposit Policy</p>
-        <ul class="mt-3 space-y-1.5 text-xs leading-relaxed text-fog-300">
-          {depositPolicy.summary.map((line) => <li class="flex gap-2"><span class="mt-1.5 size-1 shrink-0 rounded-full bg-accent"></span>{line}</li>)}
-        </ul>
-        <label class="consent mt-4">
-          <input type="checkbox" name="policy" value="agreed" required class="sr-only" />
-          <span class="addon-box"><Icon name="check" size={14} stroke={3} /></span>
-          <span class="text-sm font-semibold text-white">I agree to the <a href="/terms#booking-policy" target="_blank" class="text-accent underline underline-offset-2">Booking &amp; Deposit Policy</a>.</span>
-        </label>
-      </div>
 
       <p class="mt-5 text-xs leading-relaxed text-fog-400">{conditionDisclaimer}</p>
 
@@ -231,10 +226,10 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       <div class="mt-6 hidden rounded-2xl border border-red-400/30 bg-red-500/10 p-4 text-sm text-red-200" role="alert" data-error></div>
 
       <button type="submit" class="btn-primary mt-6 w-full !py-4 text-base" data-submit>
-        <span data-submit-label>Confirm My Appointment</span>
+        <span data-submit-label>Get My Quote</span>
       </button>
-      <p class="mt-3 text-center text-xs text-fog-400" data-next-step>
-        Next: secure your spot with a <span data-deposit>$50</span> deposit, credited to your final bill.
+      <p class="mt-3 text-center text-xs text-fog-400">
+        We’ll text you a confirmed price and a link to book, usually the same day.
       </p>
     </fieldset>
   </div>
@@ -242,23 +237,20 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
   <!-- Summary -->
   <aside class="lg:col-span-4">
     <div class="card sticky top-24 p-6 sm:p-7">
-      <p class="eyebrow">Your detail</p>
-      <p class="mt-3 font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%" data-sum-package>Full Detail</p>
+      <p class="eyebrow">Your estimate</p>
+      <p class="mt-3 font-display text-2xl font-extrabold text-white uppercase" style="font-stretch:118%" data-sum-package>We’ll recommend</p>
       <p class="text-sm text-fog-400" data-sum-size>Sedan / Coupe</p>
       <dl class="mt-6 space-y-2.5 text-sm">
-        <div class="flex justify-between gap-4"><dt class="text-fog-300">Package</dt><dd class="font-semibold text-white" data-sum-base>$220</dd></div>
+        <div class="flex justify-between gap-4"><dt class="text-fog-300">Package</dt><dd class="font-semibold text-white" data-sum-base>—</dd></div>
         <div data-sum-lines class="space-y-2.5"></div>
       </dl>
       <div class="my-5 h-px bg-white/10"></div>
       <div class="flex items-end justify-between">
         <span class="text-sm text-fog-300">Estimated total</span>
-        <span class="font-display text-4xl leading-none font-black text-white" style="font-stretch:108%" data-sum-total>$220</span>
+        <span class="font-display text-4xl leading-none font-black text-white" style="font-stretch:108%" data-sum-total>—</span>
       </div>
       <p class="mt-2 hidden text-xs text-amber-200/90" data-sum-quoted>+ pet hair time, quoted on arrival</p>
-      <div class="mt-5 flex items-center justify-between rounded-xl bg-accent/10 px-4 py-3 text-sm">
-        <span class="text-fog-200">Due today (deposit)</span>
-        <span class="font-bold text-accent" data-sum-deposit>$50</span>
-      </div>
+      <p class="mt-5 rounded-xl bg-accent/10 px-4 py-3 text-xs leading-relaxed text-fog-200">Estimate only. We confirm your exact price after seeing your photos. Free, no obligation.</p>
       <p class="mt-5 text-xs leading-relaxed text-fog-400">Questions first? <a href={telHref} class="text-fog-200 underline underline-offset-2">Call</a>{business.acceptsTexts && <> or <a href={smsHref} class="text-fog-200 underline underline-offset-2">text</a></>} {business.phone}.</p>
     </div>
   </aside>
@@ -267,10 +259,10 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
 <!-- Phone sticky total -->
 <div class="fixed inset-x-3 bottom-3 z-40 flex bg-ink-900/95 backdrop-blur-xl items-center justify-between gap-3 rounded-full border border-white/10 py-2 pl-5 pr-2 shadow-2xl shadow-black/60 lg:hidden" style="padding-bottom: max(0.5rem, env(safe-area-inset-bottom));">
   <span class="leading-tight">
-    <span class="block text-[0.7rem] text-fog-400">Est. total</span>
-    <span class="font-display text-xl font-black text-white" data-sum-total>$220</span>
+    <span class="block text-[0.7rem] text-fog-400">Estimate</span>
+    <span class="font-display text-xl font-black text-white" data-sum-total>—</span>
   </span>
-  <button type="button" class="btn-primary !px-5 !py-3 text-sm" data-jump-submit>Review &amp; confirm</button>
+  <button type="button" class="btn-primary !px-5 !py-3 text-sm" data-jump-submit>Review &amp; send</button>
 </div>
 
 {turnstileKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
@@ -365,7 +357,7 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
   import { getAttribution } from '../lib/attribution';
   import { track } from '../lib/analytics';
 
-  const form = document.getElementById('booking-form') as HTMLFormElement;
+  const form = document.getElementById('quote-form') as HTMLFormElement;
   const $ = <T extends Element = HTMLElement>(sel: string) => form.querySelector<T>(sel)!;
   const $$ = <T extends Element = HTMLElement>(sel: string) => [...document.querySelectorAll<T>(sel)];
 
@@ -393,7 +385,7 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
   // ── Live pricing ──
   const money = (n: number) => `$${n.toLocaleString('en-US')}`;
   const get = (name: string) => form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? '';
-  const addOnBoxes = $$<HTMLInputElement>('#booking-form input[name="addons"]');
+  const addOnBoxes = $$<HTMLInputElement>('#quote-form input[name="addons"]');
   const noAddOns = $<HTMLInputElement>('input[name="no_addons"]');
 
   function update() {
@@ -419,7 +411,15 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
 
     const chosen = addOnBoxes.filter((b) => b.checked).map((b) => b.value);
     const result = priceFor({ packageSlug: pkgSlug, size, addOnIds: chosen });
-    if (!result || !pkg) return;
+    $('[data-sum-size]').textContent = vehicleSizes.find((v) => v.id === size)!.name;
+    if (!result || !pkg) {
+      $('[data-sum-package]').textContent = 'We’ll recommend';
+      $('[data-sum-base]').textContent = '—';
+      $('[data-sum-lines]').innerHTML = '';
+      $$('[data-sum-total]').forEach((el) => (el.textContent = 'TBD'));
+      $('[data-sum-quoted]').classList.add('hidden');
+      return;
+    }
 
     $('[data-sum-package]').textContent = pkg.name;
     $('[data-sum-size]').textContent = vehicleSizes.find((v) => v.id === size)!.name;
@@ -432,8 +432,6 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       .join('');
     $$('[data-sum-total]').forEach((el) => (el.textContent = money(result.total)));
     $('[data-sum-quoted]').classList.toggle('hidden', !result.quotedOnArrival);
-    $('[data-sum-deposit]').textContent = money(pkg.deposit);
-    $('[data-deposit]').textContent = money(pkg.deposit);
   }
 
   // Remember original price labels so "Included" can be undone
@@ -516,8 +514,7 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       if (!el.willValidate || el.closest('[hidden]')) continue;
       if (!el.checkValidity()) {
         el.setAttribute('aria-invalid', 'true');
-        const label = el.name === 'policy' ? 'Please agree to the Booking & Deposit Policy.' : el.validationMessage;
-        showError(label, el.type === 'checkbox' || el.type === 'radio' ? el.closest('label') : el);
+        showError(el.validationMessage, el.type === 'checkbox' || el.type === 'radio' ? el.closest('label') : el);
         return false;
       }
     }
@@ -540,7 +537,7 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
     if (!validate()) return;
 
     submitBtn.disabled = true;
-    submitLabel.textContent = photos.length ? 'Uploading photos…' : 'Booking…';
+    submitLabel.textContent = photos.length ? 'Uploading photos…' : 'Sending…';
     $<HTMLInputElement>('[data-attribution]').value = JSON.stringify(getAttribution());
 
     const data = new FormData(form);
@@ -555,14 +552,13 @@ const sizeIcons = { sedan: 'car', midsize: 'car', large: 'car' } as const;
       const json = await res.json().catch(() => ({}));
       if (!res.ok || !json.ok) throw new Error(json.error || 'Something went wrong.');
 
-      const pkg = packageBySlug(String(data.get('package')))!;
-      track('generate_lead', { value: json.total, currency: 'USD', package: pkg.slug });
-      sessionStorage.setItem('aad_booking', JSON.stringify(json));
+      track('generate_lead', { value: json.total || undefined, currency: 'USD', package: String(data.get('package')), photos: photos.length });
+      sessionStorage.setItem('aad_quote', JSON.stringify(json));
       location.href = `/thanks?id=${encodeURIComponent(json.id)}`;
     } catch (err) {
       submitBtn.disabled = false;
-      submitLabel.textContent = 'Confirm My Appointment';
-      showError(`${(err as Error).message} You can also call or text us and we’ll book you in.`);
+      submitLabel.textContent = 'Get My Quote';
+      showError(`${(err as Error).message} You can also text your photos to us directly.`);
     }
   });
 </script>

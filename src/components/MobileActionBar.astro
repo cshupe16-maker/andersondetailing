@@ -1,5 +1,6 @@
 ---
 /** Thumb-zone action bar on phones: the #1 conversion lever for local services. */
+import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
 import { business, telHref, smsHref } from '../data/business';
 ---
@@ -14,7 +15,7 @@ import { business, telHref, smsHref } from '../data/business';
         <Icon name="message" size={17} />Text
       </a>
     )}
-    <a href="/book" class="btn-primary !px-3 !py-3 !text-sm whitespace-nowrap" data-track="cta_book_mobilebar">
+    <a href={bookHref()} class="btn-primary !px-3 !py-3 !text-sm whitespace-nowrap" data-track="cta_book_mobilebar">
       <Icon name="calendar" size={17} />Book Now
     </a>
   </div>

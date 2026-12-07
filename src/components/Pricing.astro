@@ -3,6 +3,7 @@
  * "Choose Your Detail" — package cards with a live vehicle-size toggle.
  * Without JS, cards show sedan pricing + the full size breakdown line.
  */
+import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
 import SectionHeading from './SectionHeading.astro';
 import { packages, vehicleSizes, conditionDisclaimer } from '../data/services';
@@ -89,8 +90,8 @@ const { headingAs = 'h2' } = Astro.props;
             <div class="mt-auto pt-8">
               <p class="mb-5 flex items-center gap-2 text-xs text-fog-400"><Icon name="clock" size={14} />Est. time: {p.time}</p>
               <a
-                href={`/book?package=${p.slug}`}
-                data-book-link={p.slug}
+                href={bookHref(p.slug)}
+                data-book-link={bookHref(p.slug).startsWith('/') ? p.slug : undefined}
                 class={featured ? 'btn-primary w-full' : 'btn-ghost w-full'}
                 data-track={`cta_select_${p.slug}`}
               >
@@ -106,6 +107,10 @@ const { headingAs = 'h2' } = Astro.props;
     </div>
 
     <p class="mx-auto mt-10 max-w-3xl text-center text-xs leading-relaxed text-fog-400" data-reveal>{conditionDisclaimer}</p>
+    <p class="mt-5 text-center text-sm text-fog-300" data-reveal>
+      Not sure which package fits?
+      <a href="/quote" class="font-semibold text-accent underline underline-offset-4" data-track="cta_quote_pricing">Send photos for a quote</a>
+    </p>
   </div>
 </section>
 

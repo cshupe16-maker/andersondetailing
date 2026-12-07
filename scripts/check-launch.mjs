@@ -24,7 +24,7 @@ await walk('src');
 const biz = await readFile(join(root, 'src/data/business.ts'), 'utf8');
 if (biz.includes('555-01')) issues.push('src/data/business.ts  phone is still the 555 placeholder');
 if (/reviewUrl:\s*''/.test(biz)) issues.push('src/data/business.ts  google.reviewUrl not set (needed for /review short link)');
-if (/'express-refresh':\s*''/.test(biz)) issues.push('src/data/business.ts  depositLinks not set (customers will be told a link is coming by text)');
+if (/bookingUrl:\s*''/.test(biz) && /embedSrc:\s*''/.test(biz)) issues.push('src/data/business.ts  square.bookingUrl not set (Book buttons fall back to call/text)');
 
 const gallery = await readdir(join(root, 'src/assets/gallery')).catch(() => []);
 if (!gallery.some((f) => /\.(jpe?g|png|webp|avif)$/i.test(f))) issues.push('src/assets/gallery  no photos yet (gallery shows an Instagram link instead)');
@@ -34,8 +34,9 @@ console.log('\nBuild-time env:');
 console.log(`  PUBLIC_GA_ID                     ${env('PUBLIC_GA_ID')}`);
 console.log(`  PUBLIC_GOOGLE_SITE_VERIFICATION  ${env('PUBLIC_GOOGLE_SITE_VERIFICATION')} (skip if verifying by DNS)`);
 console.log(`  PUBLIC_TURNSTILE_SITE_KEY        ${env('PUBLIC_TURNSTILE_SITE_KEY')} (optional)`);
+console.log(`  PUBLIC_ALLOW_INDEXING            ${process.env.PUBLIC_ALLOW_INDEXING === 'true' ? 'true (search engines allowed)' : 'NOT "true" (every page is noindex until launch)'}`);
 console.log('\nRuntime secrets (Cloudflare Pages → Settings → Variables and Secrets):');
-console.log('  RESEND_API_KEY, BOOKING_TO_EMAIL, BOOKING_FROM_EMAIL, LEADS_WEBHOOK_URL, TURNSTILE_SECRET_KEY');
+console.log('  RESEND_API_KEY, BOOKING_TO_EMAIL, BOOKING_FROM_EMAIL, LEADS_WEBHOOK_URL, TURNSTILE_SECRET_KEY (photo quote tool)');
 
 console.log(`\n${issues.length ? `⚠  ${issues.length} item(s) to confirm before launch:` : '✓ No placeholders left.'}`);
 for (const i of issues) console.log('  • ' + i);
