@@ -1,23 +1,16 @@
 ---
-import SectionHeading from './SectionHeading.astro';
 import Icon from './Icon.astro';
 import { business } from '../data/business';
-interface Props { headingAs?: 'h1' | 'h2'; showMap?: boolean }
-const { headingAs = 'h2', showMap = true } = Astro.props;
+interface Props { showMap?: boolean }
+const { showMap = true } = Astro.props;
 const mapSrc = `https://www.google.com/maps?q=${encodeURIComponent(`${business.address.city}, ${business.address.region}`)}&z=10&output=embed`;
 ---
 
-<section class="section">
+<section class="section !pt-4">
   <div class="container-x grid gap-12 lg:grid-cols-12 lg:items-center">
     <div class="lg:col-span-6">
-      <SectionHeading
-        size="md"
-        as={headingAs}
-        eyebrow="Service area"
-        title={`Proudly serving<br/>${business.address.city} &amp; beyond`}
-        subtitle={`Based in ${business.address.city}, serving ${business.counties.join(' and ')}. ${business.serviceModes.mobile ? 'Mobile service brings the detail to your driveway.' : ''}`}
-      />
-      <ul class="mt-8 grid grid-cols-2 gap-x-6 gap-y-2 text-[15px] sm:grid-cols-3" data-reveal>
+      <h2 class="title-md text-white" data-reveal>Cities we serve</h2>
+      <ul class="mt-6 grid grid-cols-2 gap-x-6 gap-y-2 text-[15px] sm:grid-cols-3" data-reveal>
         {business.serviceAreas.map((c, i) => (
           <li class:list={[i === 0 ? 'text-white' : 'text-fog-300']}>
             {c}

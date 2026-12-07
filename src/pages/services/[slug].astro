@@ -5,6 +5,8 @@ import PageHero from '../../components/PageHero.astro';
 import Faq from '../../components/Faq.astro';
 import CtaBand from '../../components/CtaBand.astro';
 import Icon from '../../components/Icon.astro';
+import PhotoCard from '../../components/PhotoCard.astro';
+import { photosIn, type Category } from '../../lib/gallery';
 import { packages, vehicleSizes, addOns, conditionDisclaimer, type Package } from '../../data/services';
 import { business } from '../../data/business';
 import { serviceSchema, breadcrumbSchema, faqSchema } from '../../lib/schema';
@@ -17,6 +19,14 @@ const { pkg } = Astro.props as { pkg: Package };
 const others = packages.filter((p) => p.slug !== pkg.slug);
 const relevantAddOns = addOns.filter((a) => !a.includedIn.includes(pkg.slug));
 const included = addOns.filter((a) => a.includedIn.includes(pkg.slug));
+
+// Recent work that matches what this package focuses on.
+const focus: Record<string, Category[]> = {
+  'express-refresh': ['exterior'],
+  'full-detail': ['interior', 'exterior'],
+  'showroom-restoration': ['details', 'exterior'],
+};
+const work = photosIn(...(focus[pkg.slug] ?? ['exterior'])).slice(0, 3);
 ---
 
 <Base
@@ -97,6 +107,20 @@ const included = addOns.filter((a) => a.includedIn.includes(pkg.slug));
       </aside>
     </div>
   </section>
+
+  {work.length === 3 && (
+    <section class="section !pt-0 !pb-0">
+      <div class="container-x">
+        <div class="flex items-end justify-between gap-6">
+          <h2 class="eyebrow">Recent work</h2>
+          <a href="/gallery" class="inline-flex items-center gap-2 text-[15px] text-fog-300 transition-colors hover:text-white">See all our work <Icon name="arrow" size={16} /></a>
+        </div>
+        <div class="mt-6 grid gap-x-4 gap-y-8 sm:grid-cols-3">
+          {work.map((p) => <PhotoCard photo={p} sizes="(min-width: 640px) 33vw, 100vw" />)}
+        </div>
+      </div>
+    </section>
+  )}
 
   <Faq items={pkg.faqs} title={`${pkg.name} FAQ`} />
 

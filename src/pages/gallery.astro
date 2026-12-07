@@ -1,9 +1,9 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import WorkShowcase from '../components/WorkShowcase.astro';
+import Gallery from '../components/Gallery.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { photos, pairs } from '../lib/gallery';
+import { pairs } from '../lib/gallery';
 import { business } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
 ---
@@ -13,7 +13,11 @@ import { breadcrumbSchema } from '../lib/schema';
   description={`Before and after auto detailing photos from ${business.name} in Ogden, Utah. Interiors, exteriors, paint and more.`}
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Our Work', path: '/gallery' }])]}
 >
-  <PageHero eyebrow="Our work" title="The proof is<br/>in the shine" subtitle={pairs.length ? 'Real vehicles, real results. Drag the sliders to compare before and after.' : 'Real vehicles, real results. Recent details from around Ogden.'} />
-  <WorkShowcase limit={Math.max(photos.length, 1)} showHeading={false} />
+  <PageHero
+    eyebrow="Our work"
+    title="The proof is<br/>in the shine"
+    subtitle={pairs.length ? 'Real vehicles, real results. Drag the sliders to compare before and after.' : 'Real vehicles, real results. Recent details from around Ogden. Tap a photo to see it larger.'}
+  />
+  <Gallery />
   <CtaBand />
 </Base>

@@ -21,7 +21,7 @@ Almost everything lives in three files:
 | Packages, prices, add-ons, deposits, policy  | `src/data/services.ts`       |
 | FAQ                                          | `src/data/faqs.ts`           |
 | Real customer reviews                        | `src/data/reviews.ts`        |
-| Photos (auto-optimized)                      | `src/assets/gallery/`        |
+| Photos (auto-optimized)                      | `src/assets/gallery/`, captions in `src/data/gallery.ts` |
 
 `npm run check:launch` lists every placeholder that still needs real info.
 

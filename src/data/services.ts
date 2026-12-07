@@ -212,7 +212,7 @@ export const addOns: AddOn[] = [
     name: 'Heavy Pet Hair Removal',
     price: null,
     priceLabel: '$50–$80/hr',
-    description: 'Check this if your vehicle has embedded pet hair so we can reserve extra time (quoted on arrival).',
+    description: 'Add this if your vehicle has embedded pet hair, so we can set aside extra time. Quoted on arrival.',
     includedIn: [],
   },
 ];

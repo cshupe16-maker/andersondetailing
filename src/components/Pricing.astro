@@ -1,43 +1,33 @@
 ---
 /**
- * "Choose your detail": each package is a work order. A vehicle-size switch
+ * The three packages as work orders. A vehicle-size switch
  * updates the price and highlights the matching line. Without JS, cards show
  * sedan pricing and every size line.
  */
 import { bookHref } from '../lib/booking';
 import Icon from './Icon.astro';
-import SectionHeading from './SectionHeading.astro';
 import { packages, vehicleSizes, conditionDisclaimer } from '../data/services';
 
-interface Props { headingAs?: 'h1' | 'h2' }
-const { headingAs = 'h2' } = Astro.props;
 ---
 
-<section id="pricing" class="section scroll-mt-20">
+<section id="pricing" class="section scroll-mt-20 !pt-4">
   <div class="container-x">
-    <div class="flex flex-col items-start justify-between gap-8 lg:flex-row lg:items-end">
-      <SectionHeading
-        as={headingAs}
-        eyebrow="Pricing"
-        title="Choose your detail"
-        subtitle="Simple, upfront pricing based on vehicle size. No surprise fees."
-      />
-      <fieldset class="w-full lg:w-auto" data-reveal>
-        <legend class="mb-2 text-sm text-fog-400">Vehicle size</legend>
-        <div class="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-ink-900 p-1" role="radiogroup">
-          {vehicleSizes.map((v, i) => (
-            <label class="relative cursor-pointer">
-              <input type="radio" name="pricing-size" value={v.id} checked={i === 0} class="peer sr-only" />
-              <span class="block rounded-lg px-3 py-2 text-center text-xs whitespace-nowrap text-fog-300 transition-colors peer-checked:bg-ink-700 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-accent hover:text-white sm:px-4 sm:text-sm">
-                {v.short}
-              </span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
-    </div>
+    <h2 class="sr-only">Packages and prices</h2>
+    <fieldset class="w-full sm:w-auto" data-reveal>
+      <legend class="mb-2 text-sm text-fog-400">Prices for your vehicle size</legend>
+      <div class="grid grid-cols-3 gap-1 rounded-xl border border-white/[0.08] bg-ink-900 p-1 sm:inline-grid" role="radiogroup">
+        {vehicleSizes.map((v, i) => (
+          <label class="relative cursor-pointer">
+            <input type="radio" name="pricing-size" value={v.id} checked={i === 0} class="peer sr-only" />
+            <span class="block rounded-lg px-3 py-2 text-center text-xs whitespace-nowrap text-fog-300 transition-colors peer-checked:bg-ink-700 peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-accent hover:text-white sm:px-4 sm:text-sm">
+              {v.short}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
 
-    <div class="mt-12 grid gap-4 lg:grid-cols-3">
+    <div class="mt-8 grid gap-4 lg:grid-cols-3">
       {packages.map((p, i) => {
         const featured = Boolean(p.badge);
         return (
