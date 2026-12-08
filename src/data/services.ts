@@ -291,28 +291,3 @@ export const conditionDisclaimer =
 export const lowestPrice = Math.min(...packages.map((p) => p.prices.sedan));
 
 export const packageBySlug = (slug: string) => packages.find((p) => p.slug === slug);
-
-/**
- * Price math shared by the booking form (browser) and the booking API (server),
- * so the customer and the email always show the same number.
- */
-export function priceFor(input: { packageSlug: string; size: VehicleSize; addOnIds: string[] }) {
-  const pkg = packageBySlug(input.packageSlug);
-  if (!pkg) return null;
-  const base = pkg.prices[input.size] ?? pkg.prices.sedan;
-  const lines: { name: string; price: number | null; label: string }[] = [];
-  let extras = 0;
-  let quotedOnArrival = false;
-  for (const a of addOns) {
-    if (!input.addOnIds.includes(a.id)) continue;
-    if (a.includedIn.includes(pkg.slug)) continue; // already in the package
-    if (a.price === null) {
-      quotedOnArrival = true;
-      lines.push({ name: a.name, price: null, label: a.priceLabel });
-    } else {
-      extras += a.price;
-      lines.push({ name: a.name, price: a.price, label: a.priceLabel });
-    }
-  }
-  return { pkg, base, lines, extras, total: base + extras, quotedOnArrival };
-}

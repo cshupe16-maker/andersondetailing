@@ -3,8 +3,8 @@
 /*
  * Direction: a driveway below the Wasatch at first light.
  * Quiet ink neutrals, one amber accent (sunrise on fresh wax), Archivo for
- * everything, IBM Plex Mono only for work-order figures (prices, times, quote
- * numbers). Design tokens follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
+ * everything, IBM Plex Mono only for work-order figures (prices
+ * and times). Design tokens follow unslop by Damir Sokolovsky (@heydamir), CC BY 4.0.
  */
 @theme {
   /* The one accent: Book buttons, the featured package, focus. Use it rarely. */
@@ -102,7 +102,7 @@
   color: var(--color-fog-300);
 }
 
-/* The signature: work-order figures (prices, times, quote numbers). */
+/* The signature: work-order figures (prices and times). */
 @utility figure {
   font-family: var(--font-mono);
   font-weight: 500;

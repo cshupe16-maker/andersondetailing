@@ -20,7 +20,7 @@ const cards: Card[] = [
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])]}
 >
   <PageHero eyebrow="Contact" title="Let’s talk<br/>about your ride" subtitle={`The fastest way to get on the schedule is to book online. Prefer a human? ${showPhone ? 'Reach out any way you like.' : 'Email us and we’ll get back to you.'}`}>
-    <div class="mt-10 flex flex-col gap-3 sm:flex-row"><a href={bookHref()} class="btn-primary" data-track="cta_book_contact">Book your detail<Icon name="arrowUpRight" size={18} /></a><a href="/quote" class="btn-ghost"><Icon name="camera" size={18} />Get a photo quote</a></div>
+    <div class="mt-10 flex flex-col gap-3 sm:flex-row"><a href={bookHref()} class="btn-primary" data-track="cta_book_contact">Book your detail<Icon name="arrowUpRight" size={18} /></a></div>
   </PageHero>
   <section class="section !pt-8">
     <div class:list={['container-x grid gap-4 sm:grid-cols-2', cards.length > 2 && 'lg:grid-cols-4']}>

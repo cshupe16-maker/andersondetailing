@@ -3,12 +3,12 @@
  * /book — booking happens in Square Appointments.
  *   • square.embedSrc set   → Square's booking widget embedded right here
  *   • square.bookingUrl set → package cards linking out to Square's booking site
- *   • neither yet           → text/call to book + photo quote
+ *   • neither yet           → contact options to book
  */
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { business, telHref, smsHref, mailHref, showPhone, showTexts, replyBy } from '../data/business';
+import { business, telHref, smsHref, mailHref, showPhone, showTexts } from '../data/business';
 import { packages, lowestPrice, depositPolicy } from '../data/services';
 import { bookHref } from '../lib/booking';
 import { breadcrumbSchema } from '../lib/schema';
@@ -19,7 +19,7 @@ const mode: 'embed' | 'link' | 'manual' = sq.embedSrc ? 'embed' : sq.bookingUrl 
 const subtitle = {
   embed: 'Pick your service and a time that works. Takes about a minute, and you’ll get a confirmation by text and email.',
   link: 'Pick your package, then choose a time on our secure scheduler. You’ll get a confirmation by text and email.',
-  manual: 'Text or call and we’ll get you on the calendar, usually within the hour. Not sure what you need? Send photos for a quote.',
+  manual: 'Get in touch and we’ll get you on the calendar, usually the same day.',
 }[mode];
 ---
 
@@ -98,13 +98,6 @@ const subtitle = {
           </div>
         )}
 
-        <div class="card mt-4 flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <p class="font-medium text-white">Not sure which package fits?</p>
-            <p class="mt-1 text-sm text-fog-300">Send a few photos and we’ll {replyBy} you a confirmed price, usually the same day.</p>
-          </div>
-          <a href="/quote" class="btn-ghost shrink-0" data-track="cta_quote_book"><Icon name="camera" size={18} />Get a photo quote</a>
-        </div>
       </div>
 
       <aside class="card p-6 lg:sticky lg:top-28">
