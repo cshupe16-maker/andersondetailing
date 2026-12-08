@@ -34,20 +34,24 @@ export const business = {
   /** Trust bar under the hero. */
   trustPoints: ['100% satisfaction guarantee', 'Safe for all finishes', 'Easy online booking'],
 
-  // Business phone from the Square account. Must match Google Business Profile exactly.
-  phone: '(801) 710-3876',
-  phoneE164: '+18017103876',
+  /**
+   * No public phone number for now; customers reach Anderson by email. Before
+   * turning calls on, put the business number here. It must match the Google
+   * Business Profile exactly.
+   */
+  phone: '',
+  phoneE164: '',
   /**
    * Show the phone number and Call buttons anywhere on the site. Off for now:
-   * customers reach Anderson by email only. Turn on to bring every Call (and
-   * Text, below) button back.
+   * customers reach Anderson by email only. Add a phone number above and turn
+   * this on to bring every Call (and Text, below) button back.
    */
   acceptsCalls: false,
   /** Show "Text us" buttons when calls are on. Turn off if the number can't receive texts. */
   acceptsTexts: true,
 
-  // TODO: confirm. Set up free forwarding with Cloudflare Email Routing → owner's Gmail.
-  email: 'hello@andersondetail.com',
+  // Anderson's business email (the same one on the Square account).
+  email: 'carson@andersondetail.com',
 
   /**
    * How customers get their car to us. The booking form shows a choice when
@@ -200,7 +204,7 @@ export const telHref = `tel:${business.phoneE164}`;
 export const smsHref = `sms:${business.phoneE164}`;
 export const mailHref = `mailto:${business.email}`;
 /** Whether the site shows the phone number and Call / Text buttons. */
-export const showPhone = business.acceptsCalls;
-export const showTexts = business.acceptsCalls && business.acceptsTexts;
+export const showPhone = business.acceptsCalls && business.phone !== '';
+export const showTexts = showPhone && business.acceptsTexts;
 /** How the site says it replies to quotes and questions: "text" or "email". */
 export const replyBy = showTexts ? 'text' : 'email';

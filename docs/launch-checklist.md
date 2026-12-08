@@ -26,7 +26,7 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 2. **Custom domain:** add `andersondetail.com` *and* `www.andersondetail.com`.
    - Domain registered at Cloudflare → automatic. Elsewhere → switch the registrar’s nameservers to Cloudflare first.
    - Redirect `www` → apex: Rules → Redirect Rules → `www.andersondetail.com/*` → `https://andersondetail.com/${1}` (301).
-3. **Email:** Cloudflare → Email → **Email Routing** → `hello@andersondetail.com` → owner’s Gmail (free).
+3. **Email:** the site lists `carson@andersondetail.com` (the owner’s business email, also on the Square account). Make sure it receives mail; if it’s not a real mailbox yet, Cloudflare → Email → **Email Routing** can forward it to the owner’s Gmail (free).
 4. **Quote emails:** create a free <https://resend.com> account → add domain `andersondetail.com`
    → add its DNS records in Cloudflare → create an API key. Then in Pages → Settings → Variables and Secrets:
    - `RESEND_API_KEY` (secret), `BOOKING_TO_EMAIL` (owner’s email), `BOOKING_FROM_EMAIL` =
