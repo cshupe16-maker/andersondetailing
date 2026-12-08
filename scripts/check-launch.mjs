@@ -23,6 +23,7 @@ await walk('src');
 
 const biz = await readFile(join(root, 'src/data/business.ts'), 'utf8');
 if (biz.includes('555-01')) issues.push('src/data/business.ts  phone is still the 555 placeholder');
+if (/acceptsCalls:\s*true/.test(biz) && /phone:\s*''/.test(biz)) issues.push('src/data/business.ts  acceptsCalls is on but phone is empty (Call buttons stay hidden)');
 if (/reviewUrl:\s*''/.test(biz)) issues.push('src/data/business.ts  google.reviewUrl not set (needed for /review short link)');
 if (/bookingUrl:\s*''/.test(biz) && /embedSrc:\s*''/.test(biz)) issues.push('src/data/business.ts  square.bookingUrl not set (Book buttons fall back to call/text)');
 
