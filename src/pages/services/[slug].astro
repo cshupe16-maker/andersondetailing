@@ -85,7 +85,6 @@ const work = photosIn(...(packageFocus[pkg.slug] ?? ['exterior'])).slice(0, 3);
           </ul>
           <p class="mt-4 text-sm text-fog-300">${pkg.deposit} deposit holds your spot. Credited to your final bill.</p>
           <a href={bookHref(pkg.slug)} class="btn-primary mt-6 w-full">{pkg.cta}</a>
-          <a href="/quote" class="btn-ghost mt-3 w-full"><Icon name="camera" size={16} />Not sure? Photo quote</a>
           <p class="mt-5 text-sm leading-relaxed text-fog-400">{conditionDisclaimer}</p>
           {included.length > 0 && (
             <p class="mt-5 text-sm text-fog-300">

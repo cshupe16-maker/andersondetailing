@@ -17,8 +17,10 @@ export default function redirects() {
 
         const rules = [
           ['/booking', '/book', 301],
-          ['/estimate', '/quote', 301],
-          ['/photo-quote', '/quote', 301],
+          // The photo quote tool is gone; send its old links to booking.
+          ['/quote', '/book', 301],
+          ['/estimate', '/book', 301],
+          ['/photo-quote', '/book', 301],
           // Short link for Instagram bio / texts: straight to Square once it's set up.
           ['/schedule', pick('bookingUrl') || '/book', 302],
           ['/pricing', '/services', 301],

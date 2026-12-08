@@ -2,7 +2,7 @@
  * Where "Book" buttons go. Square Appointments is the booking system:
  *  - Square embed configured  → our /book page (widget embedded there)
  *  - Square link configured   → straight to Square (package deep link if set)
- *  - nothing configured yet   → /book, which offers the contact options + photo quote
+ *  - nothing configured yet   → /book, which offers the contact options
  */
 import { business } from '../data/business';
 

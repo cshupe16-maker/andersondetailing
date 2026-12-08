@@ -34,10 +34,7 @@ const env = (k) => process.env[k] ? 'set' : 'NOT SET (set in Cloudflare Pages)';
 console.log('\nBuild-time env:');
 console.log(`  PUBLIC_GA_ID                     ${env('PUBLIC_GA_ID')}`);
 console.log(`  PUBLIC_GOOGLE_SITE_VERIFICATION  ${env('PUBLIC_GOOGLE_SITE_VERIFICATION')} (skip if verifying by DNS)`);
-console.log(`  PUBLIC_TURNSTILE_SITE_KEY        ${env('PUBLIC_TURNSTILE_SITE_KEY')} (optional)`);
 console.log(`  PUBLIC_ALLOW_INDEXING            ${process.env.PUBLIC_ALLOW_INDEXING === 'true' ? 'true (search engines allowed)' : 'NOT "true" (every page is noindex until launch)'}`);
-console.log('\nRuntime secrets (Cloudflare Pages → Settings → Variables and Secrets):');
-console.log('  RESEND_API_KEY, BOOKING_TO_EMAIL, BOOKING_FROM_EMAIL, LEADS_WEBHOOK_URL, TURNSTILE_SECRET_KEY (photo quote tool)');
 
 console.log(`\n${issues.length ? `⚠  ${issues.length} item(s) to confirm before launch:` : '✓ No placeholders left.'}`);
 for (const i of issues) console.log('  • ' + i);

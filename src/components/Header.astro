@@ -78,7 +78,6 @@ const path = Astro.url.pathname.replace(/\.html$/, '');
           </li>
         ))}
       </ul>
-      <a href="/quote" class="mt-4 flex items-center gap-3 rounded-[10px] border border-white/[0.08] px-4 py-3 text-fog-300"><Icon name="camera" size={18} />Not sure? Get a photo quote</a>
       <div class="mt-4 grid grid-cols-2 gap-3">
         {showPhone
           ? <a href={telHref} class="btn-ghost"><Icon name="phone" size={18} />Call</a>

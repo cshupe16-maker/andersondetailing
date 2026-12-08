@@ -5,7 +5,7 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 ## A. Get from Anderson (content)
 
 - [ ] Real business **phone** (must accept texts, or set `acceptsTexts: false`)
-- [ ] **Hours** (must match Square’s availability) and photo-quote **time windows**
+- [ ] **Hours** (must match Square’s availability)
 - [ ] Mobile **and** drop-off? If drop-off, where? (public address → shown on Google + site)
 - [ ] Confirm **service-area** cities / any travel fee
 - [ ] Confirm deposits ($25 / $50 / $75) and the Booking & Deposit Policy wording
@@ -17,7 +17,7 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 - [ ] Legal name / LLC (for the privacy policy)
 - [ ] Have someone review `/privacy` and `/terms` (drafts, not legal advice)
 
-## B. Hosting (Cloudflare Pages: free, fast, runs the photo quote API)
+## B. Hosting (Cloudflare Pages: free and fast)
 
 1. Cloudflare dashboard → **Workers & Pages → Create → Pages → Connect to Git** →
    `cshupe16-maker/andersondetailing`.
@@ -27,14 +27,8 @@ Run `npm run check:launch` at any time to see which placeholders are left.
    - Domain registered at Cloudflare → automatic. Elsewhere → switch the registrar’s nameservers to Cloudflare first.
    - Redirect `www` → apex: Rules → Redirect Rules → `www.andersondetail.com/*` → `https://andersondetail.com/${1}` (301).
 3. **Email:** the site lists `carson@andersondetail.com` (the owner’s business email, also on the Square account). Make sure it receives mail; if it’s not a real mailbox yet, Cloudflare → Email → **Email Routing** can forward it to the owner’s Gmail (free).
-4. **Quote emails:** create a free <https://resend.com> account → add domain `andersondetail.com`
-   → add its DNS records in Cloudflare → create an API key. Then in Pages → Settings → Variables and Secrets:
-   - `RESEND_API_KEY` (secret), `BOOKING_TO_EMAIL` (owner’s email), `BOOKING_FROM_EMAIL` =
-     `Anderson Auto Detailing <quotes@andersondetail.com>`
-   - `LEADS_WEBHOOK_URL` (secret): see `docs/google-setup.md` §4
-5. *(Optional)* Turnstile spam protection: Cloudflare → Turnstile → add site → set
-   `PUBLIC_TURNSTILE_SITE_KEY` + `TURNSTILE_SECRET_KEY`.
-6. Redeploy, then **send a real test photo quote** and check: owner email + photos, customer email, sheet row.
+4. If the photo quote tool’s variables are still set in Pages → Settings → Variables and Secrets
+   (`RESEND_API_KEY`, `BOOKING_TO_EMAIL`, `BOOKING_FROM_EMAIL`, `LEADS_WEBHOOK_URL`, Turnstile keys), delete them. The tool is gone.
 
 ## C. Square Appointments (booking + deposits)
 
@@ -55,7 +49,7 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 
 ## D. Google
 
-Follow `docs/google-setup.md`: Search Console → Analytics → Business Profile → job sheet.
+Follow `docs/google-setup.md`: Search Console → Analytics → Business Profile.
 
 ## E. After launch
 
@@ -64,5 +58,6 @@ Follow `docs/google-setup.md`: Search Console → Analytics → Business Profile
       or `andersondetail.com/schedule` to go straight to Square
 - [ ] Google Business Profile website → `andersondetail.com/gbp`
 - [ ] Lighthouse check on mobile (target 95+ across the board)
-- [ ] SMS follow-ups: register A2P 10DLC with the texting provider. The privacy policy,
-      SMS terms (`/terms#sms`) and opt-in checkbox the carriers require are already live.
+- [ ] SMS follow-ups: register A2P 10DLC with the texting provider. The privacy policy and
+      SMS terms (`/terms#sms`) are live; the site has no form of its own, so collect the text opt-in
+      where customers give their number (Square’s booking flow).

@@ -2,8 +2,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  *  ANDERSON AUTO DETAILING — SINGLE SOURCE OF TRUTH
  * ─────────────────────────────────────────────────────────────────────────────
- *  Every page, the Google structured data (JSON-LD), the footer, the quote tool
- *  and the emails read from this file. Change a fact here and it updates
+ *  Every page, the Google structured data (JSON-LD) and the footer read from
+ *  this file. Change a fact here and it updates
  *  everywhere.
  *
  *  Anything marked `TODO:` is a placeholder that MUST be confirmed with
@@ -161,9 +161,6 @@ export const business = {
     } as Record<string, string>,
   },
 
-  /** Preferred-time options on the photo quote form. */
-  timeWindows: ['Morning (8–11am)', 'Midday (11am–2pm)', 'Afternoon (2–5pm)'],
-
   about: {
     /** TODO: replace with the owner's real story, in their own words. */
     owner: 'TODO: Owner first name',
@@ -206,5 +203,3 @@ export const mailHref = `mailto:${business.email}`;
 /** Whether the site shows the phone number and Call / Text buttons. */
 export const showPhone = business.acceptsCalls && business.phone !== '';
 export const showTexts = showPhone && business.acceptsTexts;
-/** How the site says it replies to quotes and questions: "text" or "email". */
-export const replyBy = showTexts ? 'text' : 'email';

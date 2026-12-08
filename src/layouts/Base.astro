@@ -20,7 +20,7 @@ interface Props {
   /** Extra JSON-LD objects for this page. */
   schema?: object[];
   noindex?: boolean;
-  /** Hide the phone action bar (e.g. on /quote, which has its own sticky total). */
+  /** Hide the mobile action bar (e.g. on /book when Square's widget is embedded there). */
   hideActionBar?: boolean;
 }
 
@@ -118,12 +118,7 @@ const jsonLd = [localBusinessSchema(), websiteSchema(), ...schema];
     {!hideActionBar && <MobileActionBar />}
 
     <script>
-      import { captureAttribution } from '../lib/attribution';
       import { track } from '../lib/analytics';
-
-      // Remember where this visitor came from (Google Business Profile, Instagram,
-      // search…) so each quote request records its lead source.
-      captureAttribution();
 
       // Conversion events for GA4: calls, texts, Square booking, CTA clicks.
       document.addEventListener('click', (e) => {
