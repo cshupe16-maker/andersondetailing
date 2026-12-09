@@ -13,7 +13,9 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'Do you come to me, or do I drop off?',
-    a: `Both options are available. Choose mobile service and we come to your home or work in ${business.counties.join(' and ')}, or choose drop-off when you book.`,
+    a: business.serviceModes.mobile
+      ? `Both options are available. Choose mobile service and we come to your home or work in ${business.counties.join(' and ')}, or choose drop-off when you book.`
+      : `Right now every detail is drop-off at our ${business.address.city} garage. We send you the address when we confirm your appointment.${business.mobileComingSoon.enabled ? ` Mobile detailing is coming${business.mobileComingSoon.eta ? ` ${business.mobileComingSoon.eta}` : ' soon'}; join the waitlist on our service area page and you will be first to know.` : ''}`,
   },
   {
     q: 'What areas do you serve?',
@@ -45,7 +47,9 @@ export const faqs: { q: string; a: string }[] = [
   },
   {
     q: 'What if the weather is bad?',
-    a: 'If rain, snow or freezing temperatures would affect a mobile appointment, we will reach out to reschedule at no charge.',
+    a: business.serviceModes.mobile
+      ? 'If rain, snow or freezing temperatures would affect a mobile appointment, we will reach out to reschedule at no charge.'
+      : 'We work indoors in our garage, so weather rarely affects an appointment. If snow or ice makes the roads unsafe, we will reach out to reschedule at no charge.',
   },
   {
     q: 'How should I prepare my vehicle?',

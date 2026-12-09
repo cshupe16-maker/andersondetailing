@@ -77,7 +77,9 @@ const year = new Date().getFullYear();
             <span>
               {business.address.street ? `${business.address.street}, ` : ''}
               {business.address.city}, {business.address.region} {business.address.postalCode}
-              {business.serviceModes.mobile && <span class="block text-fog-400">Mobile service available</span>}
+              {business.serviceModes.mobile
+                ? <span class="block text-fog-400">Mobile service available</span>
+                : <span class="block text-fog-400">Drop-off detailing{business.mobileComingSoon.enabled && <> · <a href="/service-area#mobile-waitlist" class="underline decoration-white/20 underline-offset-4 transition-colors hover:text-white">mobile coming soon</a></>}</span>}
             </span>
           </p>
           <div class="flex items-start gap-3 text-fog-300">

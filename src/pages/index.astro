@@ -21,7 +21,7 @@ import { photos } from '../lib/gallery';
 <Base
   rawTitle
   title={`Auto Detailing in Ogden, UT | ${business.name}`}
-  description={`Ogden’s trusted auto detailing. Interior & exterior packages from $${lowestPrice} with upfront pricing by vehicle size, mobile or drop-off. Book online in a minute.`}
+  description={`Ogden’s trusted auto detailing. Interior & exterior packages from $${lowestPrice} with upfront pricing by vehicle size${business.serviceModes.mobile ? ', mobile or drop-off' : ''}. Book online in a minute.`}
 >
   <Hero />
   <HomePackages />

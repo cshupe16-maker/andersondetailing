@@ -3,19 +3,22 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import ServiceArea from '../components/ServiceArea.astro';
 import CtaBand from '../components/CtaBand.astro';
+import MobileWaitlist from '../components/MobileWaitlist.astro';
 import { business } from '../data/business';
 import { breadcrumbSchema } from '../lib/schema';
 ---
 
 <Base
   title="Auto Detailing Service Area: Ogden, Layton, Roy & More"
-  description={`${business.name} serves ${business.serviceAreas.slice(0, 6).join(', ')} and all of ${business.counties.join(' & ')}, Utah. Mobile or drop-off detailing.`}
+  description={`${business.name} serves ${business.serviceAreas.slice(0, 6).join(', ')} and all of ${business.counties.join(' & ')}, Utah. ${business.serviceModes.mobile ? 'Mobile or drop-off detailing.' : `Drop-off detailing in ${business.address.city}.`}`}
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Service Area', path: '/service-area' }])]}
 >
   <PageHero
     eyebrow="Service area"
     title={`Detailing across<br/>${business.counties.map((c) => c.replace(/ County$/, '')).join(' and ')} counties`}
-    subtitle={`Based in ${business.address.city}. Book mobile service at your home or work, or drop your vehicle off. Same upfront pricing everywhere we go.`}
+    subtitle={business.serviceModes.mobile
+      ? `Based in ${business.address.city}. Book mobile service at your home or work, or drop your vehicle off. Same upfront pricing everywhere we go.`
+      : `Based in ${business.address.city}. Drop your vehicle off at our garage and pick it up clean. Same upfront pricing for every customer.`}
   />
   <ServiceArea />
   <section class="section !pt-0">
@@ -23,7 +26,7 @@ import { breadcrumbSchema } from '../lib/schema';
       {[
         ['Ogden & North Ogden', 'From the East Bench to downtown and up through North Ogden and Pleasant View, we detail daily drivers, family haulers and weekend toys.'],
         ['Roy, Riverdale & West Weber', 'Roy, Riverdale, West Haven, Hooper, Plain City and Farr West. Winter road salt is no match for a proper undercarriage rinse and sealant.'],
-        ['Layton, Clearfield & Davis County', 'Layton, Clearfield, Syracuse and Kaysville. Book mobile service at the office and come back to a clean car after work.'],
+        ['Layton, Clearfield & Davis County', business.serviceModes.mobile ? 'Layton, Clearfield, Syracuse and Kaysville. Book mobile service at the office and come back to a clean car after work.' : 'Layton, Clearfield, Syracuse and Kaysville. A short drive up to Ogden for a detail that is done right.'],
       ].map(([t, b]) => (
         <div class="card p-6" data-reveal>
           <h2 class="title-md text-white">{t}</h2>
@@ -32,9 +35,10 @@ import { breadcrumbSchema } from '../lib/schema';
       ))}
     </div>
     <p class="container-x mt-8 text-[15px] text-fog-300" data-reveal>
-      Prices are the same in every city, mobile or drop-off.{' '}
+      Prices are the same in every city{business.serviceModes.mobile ? ', mobile or drop-off' : ''}.{' '}
       <a href="/services" class="text-white underline decoration-white/30 underline-offset-4 transition-colors hover:decoration-white">See packages and pricing</a>
     </p>
   </section>
+  {!business.serviceModes.mobile && business.mobileComingSoon.enabled && <MobileWaitlist />}
   <CtaBand />
 </Base>

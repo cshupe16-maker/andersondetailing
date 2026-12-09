@@ -121,7 +121,7 @@ export async function onRequestPost({ request, env, waitUntil }: Ctx): Promise<R
   const pkg = packageBySlug(pkgSlug); // undefined + 'unsure' = "recommend one for me"
   const size = str(fd, 'size') as VehicleSize;
   const sizeInfo = vehicleSizes.find((v) => v.id === size);
-  const mode = str(fd, 'mode') === 'dropoff' ? 'dropoff' : 'mobile';
+  const mode = !business.serviceModes.mobile || str(fd, 'mode') === 'dropoff' ? 'dropoff' : 'mobile';
   const name = str(fd, 'name', 80);
   const phone = str(fd, 'phone', 20);
   const email = str(fd, 'email', 120);

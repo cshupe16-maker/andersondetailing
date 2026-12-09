@@ -51,18 +51,25 @@ export const business = {
 
   /**
    * How customers get their car to us. The booking form shows a choice when
-   * both are on. TODO: confirm both are offered (copy mentions drop-off AND
-   * "gate code if mobile").
+   * both are on. For now Anderson works out of his garage, so drop-off only.
+   * Flip `mobile` to true once mobile detailing launches and every mobile
+   * claim on the site comes back on its own.
    */
-  serviceModes: { mobile: true, dropOff: true },
+  serviceModes: { mobile: false, dropOff: true },
+  /**
+   * "Mobile detailing coming soon" section + waitlist (/service-area#mobile-waitlist).
+   * Shown while mobile is off. `eta` is customer-facing; set it to '' to hide the date.
+   */
+  mobileComingSoon: { enabled: true, eta: 'spring 2027' },
   /** Shown to drop-off customers after they book. TODO: real drop-off location. */
   dropOffNote: 'We’ll send you the drop-off location when we confirm your appointment.',
 
   address: {
     /**
-     * TODO: If customers drop off at a public location, put the street address
-     * here AND on Google Business Profile. Leave empty for a service-area-only
-     * business (home-based) — Google then hides the address.
+     * TODO: Anderson's drop-off address (his garage). Customers come to him,
+     * so Google requires the street address on the Business Profile; put the
+     * exact same string here. Only a business that travels to every customer
+     * may hide its address.
      */
     street: '',
     city: 'Ogden',

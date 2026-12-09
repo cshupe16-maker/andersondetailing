@@ -25,7 +25,7 @@ const subtitle = {
 
 <Base
   title="Book Your Detail Online"
-  description={`Book auto detailing in Ogden, Utah online. Upfront pricing by vehicle size from $${lowestPrice}, add-ons, mobile or drop-off service.`}
+  description={`Book auto detailing in Ogden, Utah online. Upfront pricing by vehicle size from $${lowestPrice}, add-ons${business.serviceModes.mobile ? ', mobile or drop-off service' : ' and easy drop-off'}.`}
   hideActionBar={mode === 'embed'}
   schema={[breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Book', path: '/book' }])]}
 >

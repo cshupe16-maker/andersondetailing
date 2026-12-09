@@ -1,10 +1,11 @@
 ---
 import SectionHeading from './SectionHeading.astro';
+import { business } from '../data/business';
 
 const steps = [
   { title: 'Pick your package', body: 'Choose your vehicle size and the package that fits. Prices are right there. No haggling, no surprise fees.' },
   { title: 'Book online', body: 'Add any extras, pick a preferred day and time, and lock in your spot with a small deposit that comes off your bill.' },
-  { title: 'We detail it right', body: 'Mobile at your home or work, or drop it off. Safe hand-wash methods, the right product for every surface, zero shortcuts.' },
+  { title: 'We detail it right', body: `${business.serviceModes.mobile ? 'Mobile at your home or work, or drop it off.' : `Drop it off at our ${business.address.city} garage.`} Safe hand-wash methods, the right product for every surface, zero shortcuts.` },
   { title: 'Walk-around and guarantee', body: 'We walk the vehicle with you before we call it done. Not 100% happy? We make it right.' },
 ] as const;
 ---

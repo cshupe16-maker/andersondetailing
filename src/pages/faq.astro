@@ -10,7 +10,7 @@ const all = [...faqs, ...packages.flatMap((p) => p.faqs)];
 
 <Base
   title="Auto Detailing FAQ: Pricing, Deposits & Booking"
-  description="Answers about auto detailing prices, deposits, rescheduling, mobile vs. drop-off service and what each package includes in Ogden, Utah."
+  description="Answers about auto detailing prices, deposits, rescheduling, drop-off and what each package includes in Ogden, Utah."
   schema={[faqSchema(all), breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'FAQ', path: '/faq' }])]}
 >
   <div class="pt-20">
