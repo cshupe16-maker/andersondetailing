@@ -70,7 +70,9 @@ with Anderson as **view-only**. (Bookings themselves live in Square: see §5.)
      if (e.parameter.token !== TOKEN) return out({ ok: false });
      const data = JSON.parse(e.postData.contents);
      const ss = SpreadsheetApp.getActiveSpreadsheet();
-     const sh = ss.getSheetByName('Quotes') || ss.insertSheet('Quotes');
+     const tab = data.sheet || 'Quotes'; // mobile waitlist signups send sheet: 'Waitlist'
+     delete data.sheet;
+     const sh = ss.getSheetByName(tab) || ss.insertSheet(tab);
      const headers = sh.getLastRow() ? sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0] : [];
      for (const key of Object.keys(data)) {
        if (!headers.includes(key)) {

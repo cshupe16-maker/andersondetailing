@@ -27,11 +27,20 @@ const updated = 'December 7, 2026';
         <h2>Pricing</h2>
         <p>Package prices are based on vehicle size and listed on our website. {conditionDisclaimer} Add-ons are priced as listed; heavy pet hair removal is billed hourly and quoted on arrival. The remaining balance is due when the service is complete.</p>
 
-        <h2>Mobile service</h2>
-        <p>For mobile appointments, please make sure we have legal, safe access to the vehicle and enough room to work around it, and let us know about gate codes or parking rules. Remove valuables and personal items before your appointment. We are not responsible for items left in the vehicle.</p>
+        {business.serviceModes.mobile ? (
+          <>
+            <h2>Mobile service</h2>
+            <p>For mobile appointments, please make sure we have legal, safe access to the vehicle and enough room to work around it, and let us know about gate codes or parking rules. Remove valuables and personal items before your appointment. We are not responsible for items left in the vehicle.</p>
+          </>
+        ) : (
+          <>
+            <h2>Drop-off</h2>
+            <p>Please arrive at your scheduled drop-off time and remove valuables and personal items before you leave the vehicle with us. We will let you know when it is ready for pickup. We are not responsible for items left in the vehicle.</p>
+          </>
+        )}
 
         <h2>Satisfaction guarantee</h2>
-        <p>We walk around the vehicle with you when the work is done. If something is not right, tell us before we leave (or within 24 hours for drop-offs) and we will make it right. Pre-existing damage such as scratches through the clear coat, worn or torn upholstery, permanent stains, or failing paint may not be fully correctable.</p>
+        <p>We walk around the vehicle with you when the work is done. If something is not right, tell us at pickup or within 24 hours and we will make it right. Pre-existing damage such as scratches through the clear coat, worn or torn upholstery, permanent stains, or failing paint may not be fully correctable.</p>
 
         <h2 id="sms">SMS Terms</h2>
         <ul>

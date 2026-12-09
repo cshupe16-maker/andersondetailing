@@ -6,7 +6,8 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 
 - [ ] Real business **phone** (must accept texts, or set `acceptsTexts: false`)
 - [ ] **Hours** (must match Square’s availability) and photo-quote **time windows**
-- [ ] Mobile **and** drop-off? If drop-off, where? (public address → shown on Google + site)
+- [ ] Drop-off address (his garage) → `address.street` in `src/data/business.ts` and on Google (must match exactly)
+- [ ] When mobile launches: set `serviceModes.mobile: true` and `mobileComingSoon.enabled: false`, then email the waitlist (sheet tab “Waitlist”)
 - [ ] Confirm **service-area** cities / any travel fee
 - [ ] Confirm deposits ($25 / $50 / $75) and the Booking & Deposit Policy wording
 - [ ] **Logo** file (SVG or high-res PNG) → replace `src/components/Logo.astro`, then `node scripts/make-assets.mjs`
