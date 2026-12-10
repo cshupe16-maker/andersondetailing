@@ -47,7 +47,7 @@ export const business = {
   acceptsTexts: true,
 
   // TODO: confirm. Set up free forwarding with Cloudflare Email Routing → owner's Gmail.
-  email: 'hello@andersondetail.com',
+  email: 'carson@andersondetail.com',
 
   /**
    * How customers get their car to us. The booking form shows a choice when
@@ -162,6 +162,22 @@ export const business = {
       'full-detail': '',
       'showroom-restoration': '',
     } as Record<string, string>,
+  },
+
+  /**
+   * Automatic Google review requests (functions/api/square-webhook.ts).
+   * Nothing sends until google.reviewUrl is set, so customers never get a dead link.
+   */
+  reviewRequests: {
+    /** Signs the email ("Thanks again, Carson"). */
+    senderFirstName: 'Carson',
+    /** Hours after the job is paid before the email goes out. */
+    delayHours: 2,
+    /**
+     * Payments at or below this (in cents) are treated as booking deposits and
+     * skipped. Deposits are $25 / $50 / $75; the smallest final bill is $85.
+     */
+    depositMaxCents: 7500,
   },
 
   /** Preferred-time options on the photo quote form. */

@@ -12,7 +12,7 @@ export default defineConfig({
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   integrations: [
     sitemap({
-      filter: (page) => !/\/(thanks|404)$/.test(page),
+      filter: (page) => !/\/(thanks|404|review)$/.test(page),
     }),
     redirects(),
   ],

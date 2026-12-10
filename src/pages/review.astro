@@ -1,0 +1,52 @@
+---
+/**
+ * andersondetail.com/review — the one link every review request uses
+ * (emails, QR cards on the dash, texts to past customers).
+ *
+ * Once business.google.reviewUrl is set, the build writes a 302 for /review in
+ * _redirects (integrations/redirects.mjs), which Cloudflare applies before this
+ * page, so customers land straight on Google's review box. The script below
+ * is a backup. Until then this page stands in so the link never 404s.
+ */
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { business } from '../data/business';
+import { bookHref } from '../lib/booking';
+
+const googleReady = Boolean(business.google.reviewUrl);
+const first = business.reviewRequests.senderFirstName;
+---
+
+<Base title="Leave a review" description={`Tell people about your detail with ${business.name}.`} noindex>
+  <section class="grid min-h-[80svh] place-items-center pt-24 text-center">
+    <div class="container-x">
+      <p class="eyebrow">Thank you</p>
+      <h1 class="display-xl mt-4 text-white">How did we do?</h1>
+      {googleReady ? (
+        <>
+          <p class="mx-auto mt-6 max-w-md text-lg text-fog-300">Taking you to Google to leave a quick review…</p>
+          <div class="mt-10 flex justify-center">
+            <a href={business.google.reviewUrl} class="btn-primary">Leave a Google review<Icon name="arrowUpRight" size={18} /></a>
+          </div>
+        </>
+      ) : (
+        <>
+          <p class="mx-auto mt-6 max-w-md text-lg text-fog-300">
+            Thanks for trusting us with your vehicle. Our Google reviews open in the next few days, and we will send you the link as soon as they do.
+            Until then, the best way to share your results is to tag us on Instagram.
+          </p>
+          <div class="mt-10 flex flex-col justify-center gap-3 sm:flex-row">
+            {business.social.instagram && (
+              <a href={business.social.instagram} target="_blank" rel="noopener" class="btn-primary">
+                Tag {business.social.instagramHandle}<Icon name="arrowUpRight" size={18} />
+              </a>
+            )}
+            <a href={bookHref()} class="btn-ghost">Book your next detail</a>
+          </div>
+        </>
+      )}
+      <p class="mt-8 text-sm text-fog-400">From {first} at {business.name}</p>
+    </div>
+  </section>
+  {googleReady && <script is:inline define:vars={{ to: business.google.reviewUrl }}>location.replace(to);</script>}
+</Base>

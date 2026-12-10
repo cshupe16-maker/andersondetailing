@@ -6,6 +6,7 @@ Run `npm run check:launch` at any time to see which placeholders are left.
 
 - [ ] Real business **phone** (must accept texts, or set `acceptsTexts: false`)
 - [ ] **Hours** (must match Square’s availability) and photo-quote **time windows**
+- [ ] Google review requests: follow `docs/review-requests.md` (email domain, KV, review link, Square webhook)
 - [ ] Drop-off address (his garage) → `address.street` in `src/data/business.ts` and on Google (must match exactly)
 - [ ] When mobile launches: set `serviceModes.mobile: true` and `mobileComingSoon.enabled: false`, then email the waitlist (sheet tab “Waitlist”)
 - [ ] Confirm **service-area** cities / any travel fee
